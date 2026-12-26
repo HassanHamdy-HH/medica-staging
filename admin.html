@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الإدارة · ميديكا</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f3d36">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNCA2IDgyOCAxMDg1Ij48cGF0aCBmaWxsPSIjMmU4YzdkIiBkPSJNMjIyIDI0MiBMMTE2IDMzMCBMMTAwIDM5NCBMODQgMzgwIEw2NiAzODAgQTQwMCA0MDAgMCAwIDAgOTIgODU1IEw5MiA1MjIgTDExMSA1MzggTDEzMCA1MDQgTDEzMCA4OTUgQTQwMCA0MDAgMCAwIDAgMjIyIDk1OCBaIi8+PHBhdGggZmlsbD0iIzBmM2QzNiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNDAwIDIwIEw1MzUgMTcyIEw1MzUgNjgwIEwzODIgNjgwIEwzODIgMTA3NyBMMjY1IDEwMTQgTDI2NSAxNzIgWiBNNDAwIDIwNCBMNDE4IDIyMiBMNDE4IDU5MiBMMzgyIDU5MiBMMzgyIDIyMiBaIi8+PHBhdGggZmlsbD0iIzJlOGM3ZCIgZD0iTTU3OCAyNDIgQTQwMCA0MDAgMCAwIDEgODAwIDU5NCBMNzA2IDU5NCBRNzA2IDUxOCA2NzggNTAwIEw2NzggNzY3IFE3MTggNzQyIDcyMiA2ODQgTDc5MSA2ODQgQTQwMCA0MDAgMCAwIDEgNTc4IDk1OCBaIi8+PC9zdmc+Cg==" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ميديكا — نظام الألوان والخطوط والأشكال (من دليل الهوية)
+   لا زوايا مدوّرة: الحواف مستقيمة أو مقصوصة 45° (أعلى يمين + أسفل يسار)
+   ============================================================ */
+:root {
+  --teal: #2e8c7d; --teal-strong: #1f6f63; --on-teal-strong: #ffffff; --teal-deep: #0f3d36; --teal-tint: #e4f2ee; --on-deep: #e4f2ee;
+  --silver: #c8c4c3; --surface: #ffffff; --surface-alt: #f3f2f0; --surface-raised: #ffffff;
+  --ink: #1b2624; --ink-muted: #5d6664; --line: #dcdad8;
+  --warning: #a35f00; --danger: #b3261e; --focus: var(--teal-strong);
+  --mark-mc: var(--teal); --mark-p: var(--teal-deep);
+  --cut-sm: 6px; --cut-md: 12px; --cut-lg: 24px;
+  --font-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Readex Pro", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--surface-alt); color: var(--ink); font: 16px/27px var(--font-body); min-height: 100vh; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+main { flex: 1; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; color: var(--ink); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.3; font-weight: 700; }
+h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.4; font-weight: 600; }
+h3 { font-size: 18px; line-height: 28px; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--teal-strong); }
+img { max-width: 100%; display: block; }
+.muted { color: var(--ink-muted); }
+.small { font-size: 14px; line-height: 22px; }
+.num { font-variant-numeric: tabular-nums; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.eyebrow { font: 600 13px/20px var(--font-display); letter-spacing: .12em; color: var(--teal-strong); direction: ltr; text-align: right; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* شريط الوضع التجريبي */
+.demo { background: var(--teal-deep); color: var(--on-deep); font-size: 14px; line-height: 22px; text-align: center; padding: 6px 16px; }
+.demo b { color: #fff; }
+
+/* اللوجو */
+.lockup { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); }
+.lockup .mk { height: 44px; }
+.mark { display: block; height: 100%; width: auto; }
+.lockup .slot { width: 2px; align-self: stretch; background: var(--teal); }
+.lockup .words { display: flex; flex-direction: column; }
+.lockup .ar { font: 700 22px/26px var(--font-display); }
+.lockup .en { font: 600 11px/14px var(--font-display); letter-spacing: .32em; color: var(--teal-strong); direction: ltr; text-align: right; }
+.lockup .sector { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
+.lockup.rev { --mark-mc: #fff; --mark-p: #fff; }
+.lockup.rev .ar { color: #fff; } .lockup.rev .en { color: var(--silver); } .lockup.rev .sector { color: var(--on-deep); } .lockup.rev .slot { background: var(--silver); }
+
+/* الهيدر */
+header.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.hbar { max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; }
+nav.tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+nav.tabs a { padding: 6px 12px; color: var(--ink-muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current="page"] { color: var(--teal-strong); border-bottom-color: var(--teal); font-weight: 600; }
+.spacer { flex: 1; }
+.hacts { display: flex; gap: 10px; align-items: center; }
+
+/* الأزرار */
+.btn { --cut: var(--cut-sm); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px/24px var(--font-display); padding: 9px 20px; border: 0; cursor: pointer; text-decoration: none; background: var(--teal-strong); color: var(--on-teal-strong);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.btn:hover { filter: brightness(1.1); }
+.btn.sec { background: var(--teal-tint); color: var(--teal-strong); }
+.btn.sec:hover { filter: none; background: color-mix(in srgb, var(--teal-tint) 78%, var(--teal) 22%); }
+.btn.ghost { background: transparent; color: var(--teal-strong); clip-path: none; box-shadow: inset 0 -2px 0 var(--teal); padding-inline: 0; }
+.btn.ghost:hover { filter: none; color: var(--ink); }
+.btn.danger { background: transparent; color: var(--danger); clip-path: none; box-shadow: inset 0 -2px 0 var(--danger); padding-inline: 0; }
+.btn.sm { padding: 5px 12px; font-size: 14px; }
+.btn.wide { width: 100%; }
+.btn:disabled, .btn[aria-busy="true"] { opacity: .5; cursor: not-allowed; filter: none; }
+.btn:focus-visible { clip-path: none; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.count { background: var(--on-teal-strong); color: var(--teal-strong); min-width: 24px; padding: 0 6px; text-align: center; font-size: 14px; line-height: 22px; }
+
+/* النماذج */
+input, select, textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 9px 12px; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--teal-strong); outline: none; box-shadow: 0 0 0 1px var(--teal-strong); }
+input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--teal-strong); box-shadow: none; }
+input[type=file] { padding: 7px; background: var(--surface-alt); }
+textarea { min-height: 80px; resize: vertical; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: 15px; }
+label .hint { font-weight: 400; font-size: 14px; color: var(--ink-muted); }
+.check { flex-direction: row; align-items: center; gap: 10px; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fgrid .full { grid-column: 1 / -1; }
+fieldset { border: 1px solid var(--line); padding: 10px 16px 16px; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+legend { font: 600 16px var(--font-display); padding: 0 6px; }
+.opt { flex-direction: row; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); cursor: pointer; font-weight: 500; }
+.opt input { margin-top: 6px; }
+.opt small { display: block; color: var(--ink-muted); font-weight: 400; font-size: 14px; line-height: 22px; }
+.opt:has(input:checked) { border-color: var(--teal-strong); background: var(--teal-tint); box-shadow: inset -3px 0 0 var(--teal); }
+.opt.dis { opacity: .6; cursor: not-allowed; }
+.opt .why { color: var(--danger); }
+.err { color: var(--danger); font-weight: 500; min-height: 1em; }
+.err:empty { display: none; }
+
+/* التاجات */
+.tag { --cut: var(--cut-sm); display: inline-flex; align-items: center; gap: 8px; font: 600 14px/22px var(--font-body); padding: 2px 12px; background: var(--teal-tint); color: var(--teal-strong); white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.tag::before { content: ""; width: 3px; height: 14px; background: currentColor; flex: none; }
+.tag.solid { background: var(--teal-strong); color: var(--on-teal-strong); }
+.tag.neutral { background: var(--surface-alt); color: var(--ink-muted); }
+.tag.warning { background: var(--surface-alt); color: var(--warning); }
+.tag.danger { background: var(--surface-alt); color: var(--danger); }
+.self { align-self: flex-start; }
+
+/* الكروت */
+.card { --cut: var(--cut-md); position: relative; background: var(--surface-raised); padding: 24px; display: flex; flex-direction: column; gap: 12px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.card.accent::after { content: ""; position: absolute; inset-block: 24px; inset-inline-start: 0; width: 3px; background: var(--teal); }
+.card.deep { background: var(--teal-deep); color: var(--on-deep); }
+.card.deep h1, .card.deep h2, .card.deep h3 { color: #fff; }
+.card.deep .muted { color: var(--on-deep); }
+.card.deep .tag { background: var(--teal); color: #fff; }
+.card.deep .btn.ghost { color: #fff; }
+.card.deep .btn.sec { background: rgba(255,255,255,.12); color: #fff; }
+
+/* الصفحات */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.page { max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+.page.narrow { max-width: 640px; }
+.sechead { display: flex; flex-direction: column; gap: 8px; }
+.sechead p { color: var(--ink-muted); max-width: 72ch; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.loading { padding: 64px 0; text-align: center; color: var(--ink-muted); }
+.empty { color: var(--ink-muted); padding: 32px 0; text-align: center; }
+.alert { padding: 12px 18px; background: var(--surface-raised); border-inline-start: 4px solid; font-weight: 500; display: flex; gap: 10px; align-items: flex-start; }
+.alert svg { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.alert.warning { color: var(--warning); } .alert.danger { color: var(--danger); } .alert.info { color: var(--teal-strong); }
+
+/* الجداول */
+.panel { background: var(--surface-raised); }
+.panel > .ph { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.panel > .ph h2 { font-size: 20px; }
+.panel .pad { padding: 16px 20px; }
+.tblwrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 24px; }
+th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--line); vertical-align: middle; }
+thead th { font-weight: 600; color: var(--ink-muted); font-size: 14px; background: var(--surface-alt); white-space: nowrap; }
+tbody th { font-weight: 600; white-space: nowrap; }
+tr:last-child td, tr:last-child th { border-bottom: 0; }
+td.n, th.n { text-align: left; }
+td.ltr, td.num, td.n { white-space: nowrap; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--surface-alt); }
+
+/* المؤشرات */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tile { gap: 2px; padding: 18px 22px; }
+.tile span { color: var(--ink-muted); font-size: 15px; }
+.tile b { font: 700 26px/36px var(--font-display); }
+.tile.warning b { color: var(--warning); } .tile.danger b { color: var(--danger); }
+.tile small { color: var(--ink-muted); font-size: 14px; }
+.meter { height: 8px; background: var(--line); overflow: hidden; }
+.card.deep .meter { background: rgba(255,255,255,.18); }
+.meter i { display: block; height: 100%; background: var(--teal); }
+.meter i.warning { background: var(--warning); } .meter i.danger { background: var(--danger); }
+
+/* الملخص */
+.sum { display: flex; flex-direction: column; gap: 6px; background: var(--surface-alt); padding: 14px 16px; }
+.sumrow { display: flex; justify-content: space-between; gap: 12px; }
+.sumrow.total { font: 700 20px/30px var(--font-display); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+.sumrow.disc { color: var(--teal-strong); }
+
+/* النوافذ */
+.mwrap { position: fixed; inset: 0; z-index: 50; background: rgba(15, 61, 54, .5); display: grid; place-items: center; padding: 16px; }
+.modal { --cut: var(--cut-lg); background: var(--surface); width: min(620px, 100%); max-height: calc(100% - 16px); overflow-y: auto; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.modal.wide { width: min(920px, 100%); }
+.modal form { display: flex; flex-direction: column; gap: 16px; }
+.mhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.mact { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.done { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 8px 0; }
+.done .big { width: 64px; height: 64px; border-radius: 50%; background: var(--teal-tint); color: var(--teal-strong); display: grid; place-items: center; }
+.done .big svg { width: 32px; height: 32px; }
+.code { font: 700 26px/36px var(--font-display); letter-spacing: .08em; direction: ltr; background: var(--teal-tint); color: var(--teal-strong); padding: 6px 18px; }
+
+/* الرسائل القصيرة */
+#toasts { position: fixed; bottom: 20px; left: 20px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100% - 40px)); }
+.toast { background: var(--teal-deep); color: #fff; padding: 12px 18px; font-weight: 500; border-inline-start: 4px solid var(--teal); }
+.toast.error { border-color: var(--danger); }
+
+/* الفوتر */
+footer.site { background: var(--teal-deep); color: var(--on-deep); }
+.foot { max-width: 1200px; margin: 0 auto; padding: 36px 24px; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
+.foot .info { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.foot a { color: #fff; }
+.foot .sig { font: 500 16px var(--font-display); color: #fff; }
+
+@media (max-width: 560px) {
+  .fgrid { grid-template-columns: 1fr; }
+  .hbar, .wrap, .page, .foot { padding-inline: 16px; }
+  .lockup .en, .lockup .sector { display: none; }
+  .modal { padding: 20px; }
+}
+@media print {
+  header.top, footer.site, .demo, .noprint, #toasts { display: none !important; }
+  body { background: #fff; }
+  .mwrap { position: static; background: none; padding: 0; }
+  .modal { clip-path: none; max-height: none; width: 100%; padding: 0; }
+}
+
+/* لوحة الإدارة */
+.shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.side { background: var(--teal-deep); color: var(--on-deep); padding: 22px 16px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; }
+.side .lockup .mk { height: 38px; }
+.side nav { display: flex; flex-direction: column; gap: 2px; }
+.side nav a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; color: var(--on-deep); text-decoration: none; font-weight: 500; border-inline-start: 3px solid transparent; }
+.side nav a:hover { background: rgba(255,255,255,.06); }
+.side nav a[aria-current="page"] { background: rgba(255,255,255,.1); color: #fff; border-inline-start-color: var(--teal); font-weight: 600; }
+.side nav a .badge { background: var(--teal); color: #fff; font-size: 13px; line-height: 20px; min-width: 22px; padding: 0 6px; text-align: center; }
+.side .who { margin-top: auto; font-size: 14px; line-height: 22px; display: flex; flex-direction: column; gap: 8px; }
+.side .who a, .side .who button { color: #fff; }
+.side .btn.ghost { color: #fff; }
+.content { min-width: 0; }
+.content .page { max-width: 1280px; }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.filters label { min-width: 160px; flex: 0 1 200px; }
+.filters .grow { flex: 1 1 260px; }
+.thumb { width: 52px; height: 40px; object-fit: cover; background: var(--teal-tint); display: grid; place-items: center; }
+.thumb .mark { height: 26px; opacity: .55; }
+.kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; font-size: 15px; }
+.kv dt { color: var(--ink-muted); }
+.kv dd { margin: 0; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.receipt img { max-height: 520px; width: auto; margin-inline: auto; border: 1px solid var(--line); }
+.imgprev { display: flex; gap: 12px; align-items: center; }
+.imgprev img { width: 120px; height: 90px; object-fit: cover; border: 1px solid var(--line); }
+.tabs2 { display: flex; gap: 6px; flex-wrap: wrap; }
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--surface-alt); }
+.login .card { width: min(440px, 100%); }
+.mtop { display: none; }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; padding: 14px 16px; gap: 12px; }
+  .side nav { flex-direction: row; flex-wrap: wrap; }
+  .side nav a { border-inline-start: 0; border-bottom: 3px solid transparent; padding: 8px 10px; }
+  .side nav a[aria-current="page"] { border-bottom-color: var(--teal); }
+  .side .who { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .cols2 { grid-template-columns: 1fr; }
+  .kv { grid-template-columns: 110px 1fr; }
+}
+
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden></div>
+<div id="app"><div class="loading">جارٍ التحميل…</div></div>
+<noscript><p style="padding:24px">لوحة الإدارة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
+<script src="config.js"></script>
+<script type="module">
+// قيم الربط بـ Firebase موجودة في ملف config.js
+const FIREBASE_CONFIG = window.FIREBASE_CONFIG || {};
+
+// ===== common.js =====
+// أدوات مشتركة بين المتجر ولوحة الإدارة
+const DAY = 864e5;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const n = (v, g = true) => Number(v || 0).toLocaleString('ar-EG', { useGrouping: g, maximumFractionDigits: 0 });
+const money = v => n(Math.round(v || 0)) + ' جنيه';
+const pc = v => n(v) + '٪';
+const fdate = ms => {
+  if (!ms) return '—';
+  const d = new Date(ms);
+  return `${n(d.getDate(), false)}/${n(d.getMonth() + 1, false)}/${n(d.getFullYear(), false)}`;
+};
+const ftime = ms => {
+  if (!ms) return '—';
+  const d = new Date(ms);
+  const t = n(d.getHours(), false) + ':' + String(d.getMinutes()).padStart(2, '0').replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+  return `<bdi>${fdate(ms)}</bdi> <span class="muted">·</span> <bdi>${t}</bdi>`;
+};
+const days = k => k === 1 ? 'يوم واحد' : k === 2 ? 'يومين' : k <= 10 ? n(k) + ' أيام' : n(k) + ' يومًا';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g, '');
+const okPhone = s => /^01[0125]\d{8}$/.test(latin(s));
+const okEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
+const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+const MARK = `<svg class="mark" viewBox="-14 6 828 1085" aria-hidden="true"><path style="fill:var(--mark-mc)" d="M222 242 L116 330 L100 394 L84 380 L66 380 A400 400 0 0 0 92 855 L92 522 L111 538 L130 504 L130 895 A400 400 0 0 0 222 958 Z"/><path style="fill:var(--mark-p)" fill-rule="evenodd" d="M400 20 L535 172 L535 680 L382 680 L382 1077 L265 1014 L265 172 Z M400 204 L418 222 L418 592 L382 592 L382 222 Z"/><path style="fill:var(--mark-mc)" d="M578 242 A400 400 0 0 1 800 594 L706 594 Q706 518 678 500 L678 767 Q718 742 722 684 L791 684 A400 400 0 0 1 578 958 Z"/></svg>`;
+const lockup = (sector = 'للمستلزمات الطبية', href = '#home') =>
+  `<a class="lockup" href="${href}" aria-label="ميديكا ${sector}"><span class="mk">${MARK}</span><span class="slot"></span><span class="words"><span class="ar">ميديكا</span><span class="en">MEDICA</span><span class="sector">${sector}</span></span></a>`;
+
+const ICON = {
+  cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M10.36 3.6l-8.16 14.1a1.9 1.9 0 0 0 1.64 2.85h16.32a1.9 1.9 0 0 0 1.64 -2.85l-8.16 -14.1a1.9 1.9 0 0 0 -3.28 0z"/><path d="M12 16h.01"/></svg>'
+};
+
+const STATUS = {
+  new: { t: 'جديد', c: 'warning' },
+  awaiting_payment: { t: 'في انتظار التحويل', c: 'warning' },
+  payment_review: { t: 'مراجعة التحويل', c: 'warning' },
+  paid: { t: 'تم الدفع', c: '' },
+  preparing: { t: 'جارٍ التجهيز', c: 'neutral' },
+  shipping: { t: 'جارٍ التوصيل', c: 'neutral' },
+  delivered: { t: 'تم التسليم', c: '' },
+  cancelled: { t: 'ملغي', c: 'danger' }
+};
+const statusTag = s => `<span class="tag ${STATUS[s]?.c ?? 'neutral'}">${STATUS[s]?.t ?? esc(s)}</span>`;
+const PAY = { cod: 'كاش عند الاستلام', instapay: 'تحويل فوري (InstaPay / محفظة)', credit: 'آجل على الحساب' };
+const CLINIC_STATUS = {
+  pending: { t: 'تحت المراجعة', c: 'warning' },
+  approved: { t: 'معتمدة', c: '' },
+  rejected: { t: 'مرفوضة', c: 'danger' },
+  suspended: { t: 'موقوفة', c: 'danger' }
+};
+
+const DEFAULT_SETTINGS = {
+  storeName: 'ميديكا للمستلزمات الطبية',
+  whatsapp: '01042738603',
+  phone: '01042738603',
+  instapay: '01023441502',
+  wallet: '01023441502',
+  address: 'السويس',
+  studentDeliveryFee: 60,
+  clinicDeliveryFee: 100,
+  clinicFreeDeliveryOver: 5000,
+  minWholesale: 2000,
+  codDiscountPct: 2,
+  markupPct: 10,
+  clinicMarkupPct: 5,
+  tier1Qty: 3, tier1Pct: 3,
+  tier2Qty: 10, tier2Pct: 7,
+  pauseAfterDays: 15,
+  defaultTermsDays: 30,
+  pickupPoints: ['نقطة الاستلام بالكلية', 'مقر ميديكا بالسويس']
+};
+
+// كتالوج المنتجات (من قوائم أسعار الصفوة، ديسمبر ٢٠٢٦): يُضاف من لوحة الإدارة بضغطة، ويُعدل أو يُحذف بعد ذلك
+// المنتج اللي ليه أكتر من نوع: كل نوع منتج مستقل، ويجمعهم groupName في التطبيق
+const SAMPLE_PRODUCTS = [{"id":"ortho-001-1","product":{"name":"Ortho wire 0.7 - Small","category":"تقويم","description":"سلك تقويم ٠٫٧ مم","unit":"قطعة","retailPrice":10,"image":"img/p/ortho-p2-4.jpg","active":true,"sort":1,"groupName":"Ortho wire 0.7","variant":"Small"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":10}},{"id":"ortho-001-2","product":{"name":"Ortho wire 0.7 - Large","category":"تقويم","description":"سلك تقويم ٠٫٧ مم","unit":"قطعة","retailPrice":15,"image":"img/p/ortho-p2-4.jpg","active":true,"sort":2,"groupName":"Ortho wire 0.7","variant":"Large"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":15}},{"id":"ortho-002-1","product":{"name":"Ortho wire 0.5 - Small","category":"تقويم","description":"سلك تقويم ٠٫٥ مم","unit":"قطعة","retailPrice":10,"image":"img/p/ortho-p2-5.jpg","active":true,"sort":3,"groupName":"Ortho wire 0.5","variant":"Small"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":10}},{"id":"ortho-002-2","product":{"name":"Ortho wire 0.5 - Large","category":"تقويم","description":"سلك تقويم ٠٫٥ مم","unit":"قطعة","retailPrice":15,"image":"img/p/ortho-p2-5.jpg","active":true,"sort":4,"groupName":"Ortho wire 0.5","variant":"Large"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":15}},{"id":"ortho-003","product":{"name":"Wire cutter","category":"تقويم","description":"قطّاعة سلك","unit":"قطعة","retailPrice":580,"image":"img/p/ortho-p2-2.jpg","active":true,"sort":5},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":580}},{"id":"ortho-004","product":{"name":"Step band plier (Miltex)","category":"تقويم","description":"بنسة Step","unit":"قطعة","retailPrice":990,"image":"img/p/ortho-p2-1.jpg","active":true,"sort":6},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":990}},{"id":"ortho-005","product":{"name":"Adams loop former plier","category":"تقويم","description":"بنسة تشكيل Adams","unit":"قطعة","retailPrice":1075,"image":"img/p/ortho-p2-3.jpg","active":true,"sort":7},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":1075}},{"id":"ortho-006","product":{"name":"Orthodontic brackets","category":"تقويم","description":"براكت تقويم","unit":"علبة","retailPrice":100,"image":"img/p/ortho-p3-1.jpg","active":true,"sort":8},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":100}},{"id":"ortho-007","product":{"name":"Metal brackets (Denrotary)","category":"تقويم","description":"براكت معدني M1","unit":"علبة","retailPrice":270,"image":"img/p/ortho-p3-2.jpg","active":true,"sort":9},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":270}},{"id":"ortho-008","product":{"name":"Orthox brackets","category":"تقويم","description":"براكت Orthox","unit":"علبة","retailPrice":320,"image":"img/p/ortho-p3-3.jpg","active":true,"sort":10},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":320}},{"id":"ortho-009","product":{"name":"Vector bracket system","category":"تقويم","description":"نظام براكت Vector","unit":"علبة","retailPrice":695,"image":"img/p/ortho-p3-4.jpg","active":true,"sort":11},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":695}},{"id":"ortho-010","product":{"name":"BioMax bracket system","category":"تقويم","description":"نظام براكت BioMax","unit":"علبة","retailPrice":590,"image":"img/p/ortho-p3-5.jpg","active":true,"sort":12},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":590}},{"id":"ortho-011","product":{"name":"Ligature ties","category":"تقويم","description":"حلقات ربط ملونة","unit":"عبوة","retailPrice":180,"image":"img/p/ortho-p4-1.jpg","active":true,"sort":13},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":180}},{"id":"ortho-012","product":{"name":"Elastics","category":"تقويم","description":"أستك تقويم","unit":"كيس","retailPrice":18,"image":"img/p/ortho-p4-2.jpg","active":true,"sort":14},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":18}},{"id":"ortho-013","product":{"name":"Sliding hook (left & right)","category":"تقويم","description":"خطاف منزلق يمين وشمال","unit":"كيس","retailPrice":85,"image":"img/p/ortho-p4-6.jpg","active":true,"sort":15},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":85}},{"id":"ortho-014","product":{"name":"Lingual cleat","category":"تقويم","description":"لينجوال كليت","unit":"كيس","retailPrice":85,"image":"img/p/ortho-p4-7.jpg","active":true,"sort":16},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":85}},{"id":"ortho-015","product":{"name":"Monoblock buccal tube","category":"تقويم","description":"بكال تيوب مونوبلوك","unit":"قطعة","retailPrice":25,"image":"img/p/ortho-p4-5.jpg","active":true,"sort":17},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":25}},{"id":"ortho-016","product":{"name":"Bondable buccal tube","category":"تقويم","description":"بكال تيوب للصق","unit":"قطعة","retailPrice":25,"image":"img/p/ortho-p5-8.jpg","active":true,"sort":18},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":25}},{"id":"ortho-017","product":{"name":"Tooth torque spring","category":"تقويم","description":"سوستة عزم (كبير ومتوسط)","unit":"كيس","retailPrice":250,"image":"img/p/ortho-p5-9.jpg","active":true,"sort":19},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":250}},{"id":"ortho-018","product":{"name":"Crimpable split stops","category":"تقويم","description":"ستوب قابل للتثبيت","unit":"كيس","retailPrice":85,"image":"img/p/ortho-p5-10.jpg","active":true,"sort":20},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":85}},{"id":"ortho-019","product":{"name":"Ultra power chain","category":"تقويم","description":"سلسلة باور ملونة","unit":"بكرة","retailPrice":95,"image":"img/p/ortho-p5-4.jpg","active":true,"sort":21},"wholesale":{"packLabel":"بكرة","packQty":1,"packPrice":95}},{"id":"ortho-020-1","product":{"name":"Caries detector dye - Caries Detector","category":"تقويم","description":"صبغة كشف التسوس","unit":"عبوة","retailPrice":185,"image":"img/p/ortho-p5-7.jpg","active":true,"sort":22,"groupName":"Caries detector dye","variant":"Caries Detector"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":185}},{"id":"ortho-020-2","product":{"name":"Caries detector dye - EG Dent Detector","category":"تقويم","description":"صبغة كشف التسوس","unit":"عبوة","retailPrice":320,"image":"img/p/ortho-p5-5.jpg","active":true,"sort":23,"groupName":"Caries detector dye","variant":"EG Dent Detector"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":320}},{"id":"ortho-021","product":{"name":"Bracket remover","category":"تقويم","description":"بنسة فك البراكت","unit":"قطعة","retailPrice":510,"image":"img/p/ortho-p6-4.jpg","active":true,"sort":24},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":510}},{"id":"ortho-022","product":{"name":"Heavy straight wire cutter","category":"تقويم","description":"قطّاعة سلك ثقيل","unit":"قطعة","retailPrice":1350,"image":"img/p/ortho-p6-5.jpg","active":true,"sort":25},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":1350}},{"id":"ortho-023","product":{"name":"Buccal tube holder","category":"تقويم","description":"ماسك بكال تيوب","unit":"قطعة","retailPrice":220,"image":"img/p/ortho-p6-6.jpg","active":true,"sort":26},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":220}},{"id":"ortho-024","product":{"name":"Bracket holder","category":"تقويم","description":"ماسك براكت","unit":"قطعة","retailPrice":200,"image":"img/p/ortho-p6-3.jpg","active":true,"sort":27},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":200}},{"id":"ortho-025","product":{"name":"Nance plier","category":"تقويم","description":"بنسة Nance","unit":"قطعة","retailPrice":485,"image":"img/p/ortho-p6-2.jpg","active":true,"sort":28},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":485}},{"id":"ortho-026","product":{"name":"Distal end cutter","category":"تقويم","description":"قطّاعة طرف خلفي","unit":"قطعة","retailPrice":1380,"image":"img/p/ortho-p7-1.jpg","active":true,"sort":29},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":1380}},{"id":"ortho-027","product":{"name":"Clinch back plier (Miltex)","category":"تقويم","description":"بنسة Clinch back","unit":"قطعة","retailPrice":990,"image":"img/p/ortho-p7-4.jpg","active":true,"sort":30},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":990}},{"id":"ortho-028","product":{"name":"Mathieu plier (Miltex)","category":"تقويم","description":"بنسة Mathieu","unit":"قطعة","retailPrice":580,"image":"img/p/ortho-p7-5.jpg","active":true,"sort":31},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":580}},{"id":"ortho-029","product":{"name":"Crimpable hook plier","category":"تقويم","description":"بنسة تثبيت الخطاف","unit":"قطعة","retailPrice":1075,"image":"img/p/ortho-p7-2.jpg","active":true,"sort":32},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":1075}},{"id":"disp-001-1","product":{"name":"Anesthesia carpules - أزرق","category":"تخدير","description":"بنج كاربولات","unit":"علبة","retailPrice":25,"image":"img/p/disp-p2-2.jpg","active":true,"sort":33,"groupName":"Anesthesia carpules","variant":"أزرق"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":25}},{"id":"disp-001-2","product":{"name":"Anesthesia carpules - أحمر","category":"تخدير","description":"بنج كاربولات","unit":"علبة","retailPrice":30,"image":"img/p/disp-p2-11.jpg","active":true,"sort":34,"groupName":"Anesthesia carpules","variant":"أحمر"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":30}},{"id":"disp-001-3","product":{"name":"Anesthesia carpules - أحمر إسباني","category":"تخدير","description":"بنج كاربولات","unit":"علبة","retailPrice":45,"image":"img/p/disp-p2-10.jpg","active":true,"sort":35,"groupName":"Anesthesia carpules","variant":"أحمر إسباني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":45}},{"id":"disp-002","product":{"name":"Disinfectant spray","category":"مستهلكات","description":"مطهر أسطح","unit":"عبوة","retailPrice":95,"image":"img/p/disp-p2-3.jpg","active":true,"sort":36},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":95}},{"id":"disp-003","product":{"name":"Alcohol spray","category":"مستهلكات","description":"كحول","unit":"عبوة","retailPrice":14,"image":"img/p/disp-p2-4.jpg","active":true,"sort":37},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":14}},{"id":"disp-004-1","product":{"name":"Articulating paper - Double-check (حدوة)","category":"مستهلكات","description":"ورق إطباق","unit":"عبوة","retailPrice":50,"image":"img/p/disp-p2-9.jpg","active":true,"sort":38,"groupName":"Articulating paper","variant":"Double-check (حدوة)"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":50}},{"id":"disp-004-2","product":{"name":"Articulating paper - شرائط","category":"مستهلكات","description":"ورق إطباق","unit":"عبوة","retailPrice":15,"image":"img/p/disp-p2-8.jpg","active":true,"sort":39,"groupName":"Articulating paper","variant":"شرائط"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":15}},{"id":"disp-005-1","product":{"name":"Sterilization pouches (Jetax) - 13 cm","category":"مستهلكات","description":"أكياس تعقيم ٢٠٠ كيس","unit":"علبة","retailPrice":200,"image":"img/p/disp-p2-6.jpg","active":true,"sort":40,"groupName":"Sterilization pouches (Jetax)","variant":"13 cm"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":200}},{"id":"disp-005-2","product":{"name":"Sterilization pouches (Jetax) - 7 cm","category":"مستهلكات","description":"أكياس تعقيم ٢٠٠ كيس","unit":"علبة","retailPrice":135,"image":"img/p/disp-p2-6.jpg","active":true,"sort":41,"groupName":"Sterilization pouches (Jetax)","variant":"7 cm"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":135}},{"id":"disp-005-3","product":{"name":"Sterilization pouches (Jetax) - 5 cm","category":"مستهلكات","description":"أكياس تعقيم ٢٠٠ كيس","unit":"علبة","retailPrice":100,"image":"img/p/disp-p2-6.jpg","active":true,"sort":42,"groupName":"Sterilization pouches (Jetax)","variant":"5 cm"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":100}},{"id":"disp-006","product":{"name":"High suction tips","category":"مستهلكات","description":"شفاط عالي","unit":"عبوة","retailPrice":90,"image":"img/p/disp-p3-2.jpg","active":true,"sort":43},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":90}},{"id":"disp-007-1","product":{"name":"Low suction tips (saliva ejectors) - Artech 100 pcs","category":"مستهلكات","description":"شفاط لعاب","unit":"عبوة","retailPrice":90,"image":"img/p/disp-p3-8.jpg","active":true,"sort":44,"groupName":"Low suction tips (saliva ejectors)","variant":"Artech 100 pcs"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":90}},{"id":"disp-007-2","product":{"name":"Low suction tips (saliva ejectors) - بطرف أزرق","category":"مستهلكات","description":"شفاط لعاب","unit":"عبوة","retailPrice":95,"image":"img/p/disp-p3-3.jpg","active":true,"sort":45,"groupName":"Low suction tips (saliva ejectors)","variant":"بطرف أزرق"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":95}},{"id":"disp-008-1","product":{"name":"Topical anesthesia gel - Candy Plus","category":"تخدير","description":"بنج موضعي جل","unit":"عبوة","retailPrice":75,"image":"img/p/disp-p3-9.jpg","active":true,"sort":46,"groupName":"Topical anesthesia gel","variant":"Candy Plus"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":75}},{"id":"disp-008-2","product":{"name":"Topical anesthesia gel - Sleepy Tooth","category":"تخدير","description":"بنج موضعي جل","unit":"عبوة","retailPrice":85,"image":"img/p/disp-p3-4.jpg","active":true,"sort":47,"groupName":"Topical anesthesia gel","variant":"Sleepy Tooth"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":85}},{"id":"disp-009-1","product":{"name":"Dental needles (Shinject) - Long","category":"تخدير","description":"إبر بنج","unit":"علبة","retailPrice":210,"image":"img/p/disp-p3-10.jpg","active":true,"sort":48,"groupName":"Dental needles (Shinject)","variant":"Long"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":210}},{"id":"disp-009-2","product":{"name":"Dental needles (Shinject) - Short","category":"تخدير","description":"إبر بنج","unit":"علبة","retailPrice":245,"image":"img/p/disp-p3-10.jpg","active":true,"sort":49,"groupName":"Dental needles (Shinject)","variant":"Short"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":245}},{"id":"disp-010-1","product":{"name":"Air water syringe tips - كيس ملون","category":"مستهلكات","description":"أطراف سرنجة هواء وماء","unit":"عبوة","retailPrice":225,"image":"img/p/disp-p3-6.jpg","active":true,"sort":50,"groupName":"Air water syringe tips","variant":"كيس ملون"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":225}},{"id":"disp-010-2","product":{"name":"Air water syringe tips - علبة","category":"مستهلكات","description":"أطراف سرنجة هواء وماء","unit":"عبوة","retailPrice":190,"image":"img/p/disp-p3-7.jpg","active":true,"sort":51,"groupName":"Air water syringe tips","variant":"علبة"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":190}},{"id":"disp-011-1","product":{"name":"Sterilization roll - 15 cm","category":"مستهلكات","description":"رول تعقيم","unit":"رول","retailPrice":520,"image":"img/p/disp-p4-3.jpg","active":true,"sort":52,"groupName":"Sterilization roll","variant":"15 cm"},"wholesale":{"packLabel":"رول","packQty":1,"packPrice":520}},{"id":"disp-011-2","product":{"name":"Sterilization roll - 10 cm","category":"مستهلكات","description":"رول تعقيم","unit":"رول","retailPrice":340,"image":"img/p/disp-p4-3.jpg","active":true,"sort":53,"groupName":"Sterilization roll","variant":"10 cm"},"wholesale":{"packLabel":"رول","packQty":1,"packPrice":340}},{"id":"disp-011-3","product":{"name":"Sterilization roll - 7.5 cm","category":"مستهلكات","description":"رول تعقيم","unit":"رول","retailPrice":250,"image":"img/p/disp-p4-3.jpg","active":true,"sort":54,"groupName":"Sterilization roll","variant":"7.5 cm"},"wholesale":{"packLabel":"رول","packQty":1,"packPrice":250}},{"id":"disp-011-4","product":{"name":"Sterilization roll - 5 cm","category":"مستهلكات","description":"رول تعقيم","unit":"رول","retailPrice":175,"image":"img/p/disp-p4-3.jpg","active":true,"sort":55,"groupName":"Sterilization roll","variant":"5 cm"},"wholesale":{"packLabel":"رول","packQty":1,"packPrice":175}},{"id":"disp-012","product":{"name":"Cotton rolls","category":"مستهلكات","description":"قطن رول","unit":"عبوة","retailPrice":15,"image":"img/p/disp-p4-2.jpg","active":true,"sort":56},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":15}},{"id":"disp-013","product":{"name":"Dental floss","category":"مستهلكات","description":"خيط أسنان","unit":"عبوة","retailPrice":45,"image":"img/p/disp-p4-4.jpg","active":true,"sort":57},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":45}},{"id":"disp-014","product":{"name":"Scissors","category":"أدوات","description":"مقص","unit":"قطعة","retailPrice":55,"image":"img/p/disp-p4-1.jpg","active":true,"sort":58},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":55}},{"id":"disp-015","product":{"name":"Bond brushes","category":"مستهلكات","description":"فرش بوند","unit":"عبوة","retailPrice":35,"image":"img/p/disp-p4-0.jpg","active":true,"sort":59},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":35}},{"id":"disp-016","product":{"name":"Head caps","category":"مستهلكات","description":"غطاء رأس","unit":"عبوة","retailPrice":45,"image":"img/p/disp-p5-4.jpg","active":true,"sort":60},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":45}},{"id":"disp-017","product":{"name":"Patient napkins","category":"مستهلكات","description":"بِب للمريض","unit":"عبوة","retailPrice":75,"image":"img/p/disp-p5-1.jpg","active":true,"sort":61},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":75}},{"id":"disp-018","product":{"name":"Face masks","category":"مستهلكات","description":"ماسكات طبية","unit":"علبة","retailPrice":55,"image":"img/p/disp-p5-2.jpg","active":true,"sort":62},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":55}},{"id":"disp-019","product":{"name":"Gloves (Wessam)","category":"مستهلكات","description":"جوانتي ١٠٠ قطعة","unit":"علبة","retailPrice":205,"image":"img/p/disp-p5-0.jpg","active":true,"sort":63},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":205}},{"id":"disp-020","product":{"name":"Over gloves","category":"مستهلكات","description":"جوانتي بلاستيك","unit":"عبوة","retailPrice":10,"image":"img/p/disp-p5-3.jpg","active":true,"sort":64},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":10}},{"id":"disp-021-1","product":{"name":"Mouth mirror - رأس مرآة Mega","category":"أدوات","description":"مرآة فم","unit":"قطعة","retailPrice":95,"image":"img/p/disp-p6-1.jpg","active":true,"sort":65,"groupName":"Mouth mirror","variant":"رأس مرآة Mega"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":95}},{"id":"disp-021-2","product":{"name":"Mouth mirror - رأس مرآة باكستاني","category":"أدوات","description":"مرآة فم","unit":"قطعة","retailPrice":15,"image":"img/p/disp-p6-1.jpg","active":true,"sort":66,"groupName":"Mouth mirror","variant":"رأس مرآة باكستاني"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":15}},{"id":"disp-021-3","product":{"name":"Mouth mirror - يد مرآة","category":"أدوات","description":"مرآة فم","unit":"قطعة","retailPrice":20,"image":"img/p/disp-p6-1.jpg","active":true,"sort":67,"groupName":"Mouth mirror","variant":"يد مرآة"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":20}},{"id":"disp-022","product":{"name":"Tweezer","category":"أدوات","description":"ملقاط","unit":"قطعة","retailPrice":55,"image":"img/p/disp-p6-2.jpg","active":true,"sort":68},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":55}},{"id":"disp-023","product":{"name":"Probe","category":"أدوات","description":"بروب","unit":"قطعة","retailPrice":29,"image":"img/p/disp-p6-3.jpg","active":true,"sort":69},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":29}},{"id":"disp-024","product":{"name":"Disposable diagnostic kit","category":"مستهلكات","description":"طقم تشخيص استخدام مرة واحدة","unit":"قطعة","retailPrice":15,"image":"img/p/disp-p6-5.jpg","active":true,"sort":70},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":15}},{"id":"disp-025","product":{"name":"Rubber dam frame","category":"عزل وماتريكس","description":"فريم رابر دام","unit":"قطعة","retailPrice":55,"image":"img/p/disp-p6-0.jpg","active":true,"sort":71},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":55}},{"id":"disp-026-1","product":{"name":"Light cure - Max Cure","category":"أجهزة وهاند بيس","description":"جهاز لايت كيور","unit":"جهاز","retailPrice":1750,"image":"img/p/disp-p7-10.jpg","active":true,"sort":72,"groupName":"Light cure","variant":"Max Cure"},"wholesale":{"packLabel":"جهاز","packQty":1,"packPrice":1750}},{"id":"disp-026-2","product":{"name":"Light cure - RTA","category":"أجهزة وهاند بيس","description":"جهاز لايت كيور","unit":"جهاز","retailPrice":2030,"image":"img/p/disp-p7-6.jpg","active":true,"sort":73,"groupName":"Light cure","variant":"RTA"},"wholesale":{"packLabel":"جهاز","packQty":1,"packPrice":2030}},{"id":"disp-027-1","product":{"name":"Excavator - Dentavit","category":"أدوات","description":"إكسكافيتور","unit":"قطعة","retailPrice":330,"image":"img/p/disp-p7-7.jpg","active":true,"sort":74,"groupName":"Excavator","variant":"Dentavit"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":330}},{"id":"disp-027-2","product":{"name":"Excavator - Miltex","category":"أدوات","description":"إكسكافيتور","unit":"قطعة","retailPrice":445,"image":"img/p/disp-p7-7.jpg","active":true,"sort":75,"groupName":"Excavator","variant":"Miltex"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":445}},{"id":"disp-027-3","product":{"name":"Excavator - Zeffiro","category":"أدوات","description":"إكسكافيتور","unit":"قطعة","retailPrice":710,"image":"img/p/disp-p7-7.jpg","active":true,"sort":76,"groupName":"Excavator","variant":"Zeffiro"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":710}},{"id":"disp-028-1","product":{"name":"Cheek retractor - U-V-C shape","category":"أدوات","description":"مبعد خد","unit":"قطعة","retailPrice":40,"image":"img/p/disp-p7-3.jpg","active":true,"sort":77,"groupName":"Cheek retractor","variant":"U-V-C shape"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":40}},{"id":"disp-028-2","product":{"name":"Cheek retractor - Double ended","category":"أدوات","description":"مبعد خد","unit":"قطعة","retailPrice":45,"image":"img/p/disp-p7-2.jpg","active":true,"sort":78,"groupName":"Cheek retractor","variant":"Double ended"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":45}},{"id":"disp-029","product":{"name":"Metal anesthesia syringe","category":"تخدير","description":"سرنجة بنج معدن","unit":"قطعة","retailPrice":210,"image":"img/p/disp-p7-4.jpg","active":true,"sort":79},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":210}},{"id":"disp-030","product":{"name":"Retraction cord applicator","category":"أدوات","description":"أداة إدخال خيط اللثة","unit":"قطعة","retailPrice":75,"image":"img/p/disp-p7-5.jpg","active":true,"sort":80},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":75}},{"id":"disp-031","product":{"name":"Caliper","category":"أدوات","description":"كاليبر","unit":"قطعة","retailPrice":135,"image":"img/p/disp-p8-1.jpg","active":true,"sort":81},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":135}},{"id":"disp-032-1","product":{"name":"Golden plated composite applicator - Dentine","category":"أدوات","description":"أداة حشو مطلية ذهب","unit":"قطعة","retailPrice":320,"image":"img/p/disp-p8-2.jpg","active":true,"sort":82,"groupName":"Golden plated composite applicator","variant":"Dentine"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":320}},{"id":"disp-032-2","product":{"name":"Golden plated composite applicator - Miltex","category":"أدوات","description":"أداة حشو مطلية ذهب","unit":"قطعة","retailPrice":380,"image":"img/p/disp-p8-2.jpg","active":true,"sort":83,"groupName":"Golden plated composite applicator","variant":"Miltex"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":380}},{"id":"disp-033","product":{"name":"Composite applicator","category":"أدوات","description":"أداة حشو","unit":"قطعة","retailPrice":100,"image":"img/p/disp-clip8.jpg","active":true,"sort":84},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":100}},{"id":"disp-034","product":{"name":"Artista composite kit","category":"أدوات","description":"طقم أدوات حشو","unit":"طقم","retailPrice":1025,"image":"img/p/disp-p8-3.jpg","active":true,"sort":85},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1025}},{"id":"disp-035","product":{"name":"Contra oil spray (French)","category":"أجهزة وهاند بيس","description":"زيت هاند بيس","unit":"عبوة","retailPrice":150,"image":"img/p/disp-p8-4.jpg","active":true,"sort":86},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":150}},{"id":"disp-036","product":{"name":"Glass ionomer metal gun","category":"أدوات","description":"جن معدن للكبسولات","unit":"قطعة","retailPrice":960,"image":"img/p/disp-p9-1.jpg","active":true,"sort":87},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":960}},{"id":"disp-037","product":{"name":"Photography mirrors kit (Elmasa)","category":"أدوات","description":"طقم مرايا تصوير","unit":"طقم","retailPrice":320,"image":"img/p/disp-p9-2.jpg","active":true,"sort":88},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":320}},{"id":"disp-038","product":{"name":"Contrastors","category":"أدوات","description":"كونتراستور للتصوير","unit":"طقم","retailPrice":105,"image":"img/p/disp-p9-3.jpg","active":true,"sort":89},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":105}},{"id":"disp-039","product":{"name":"VITA shade guide","category":"أدوات","description":"دليل ألوان VITA","unit":"قطعة","retailPrice":1950,"image":"img/p/disp-p9-4.jpg","active":true,"sort":90},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":1950}},{"id":"disp-040","product":{"name":"Low speed kit (Pure Pro)","category":"أجهزة وهاند بيس","description":"كونترا + أدابتر + ستريت","unit":"طقم","retailPrice":2800,"image":"img/p/disp-p9-5.jpg","active":true,"sort":91},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":2800}},{"id":"disp-041","product":{"name":"High speed contra (Pure)","category":"أجهزة وهاند بيس","description":"هاند بيس هاي سبيد","unit":"قطعة","retailPrice":1485,"image":"img/p/disp-p10-1.jpg","active":true,"sort":92},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":1485}},{"id":"disp-042","product":{"name":"High speed contra (Apple)","category":"أجهزة وهاند بيس","description":"هاند بيس هاي سبيد","unit":"قطعة","retailPrice":1600,"image":"img/p/disp-p10-2.jpg","active":true,"sort":93},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":1600}},{"id":"disp-043","product":{"name":"High speed contra (Coxo)","category":"أجهزة وهاند بيس","description":"هاند بيس هاي سبيد","unit":"قطعة","retailPrice":2590,"image":"img/p/disp-p10-3.jpg","active":true,"sort":94},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":2590}},{"id":"disp-044","product":{"name":"Low speed contra (Pure)","category":"أجهزة وهاند بيس","description":"كونترا لو سبيد","unit":"قطعة","retailPrice":900,"image":"img/p/disp-p10-4.jpg","active":true,"sort":95},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":900}},{"id":"disp-045","product":{"name":"Adaptor (M&Y)","category":"أجهزة وهاند بيس","description":"أدابتر","unit":"قطعة","retailPrice":900,"image":"img/p/disp-p10-5.jpg","active":true,"sort":96},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":900}},{"id":"disp-046","product":{"name":"Rotary files M-Pro (IMD)","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":245,"image":"img/p/disp-p11-0.jpg","active":true,"sort":97},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":245}},{"id":"disp-047","product":{"name":"Alpha Pro Endo rotary files","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":460,"image":"img/p/disp-p11-3.jpg","active":true,"sort":98},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":460}},{"id":"disp-048","product":{"name":"The X rotary files (Mega)","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":245,"image":"img/p/disp-p11-4.jpg","active":true,"sort":99},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":245}},{"id":"disp-049","product":{"name":"Pepsi Gold rotary files","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":310,"image":"img/p/disp-p11-5.jpg","active":true,"sort":100},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":310}},{"id":"disp-050","product":{"name":"AF Blue (Fanta) rotary files","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":310,"image":"img/p/disp-p11-6.jpg","active":true,"sort":101},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":310}},{"id":"disp-051","product":{"name":"Plex V rotary files","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":560,"image":"img/p/disp-p12-1.jpg","active":true,"sort":102},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":560}},{"id":"disp-052","product":{"name":"Rogin retreatment files","category":"علاج عصب","description":"فايلات إعادة علاج","unit":"علبة","retailPrice":370,"image":"img/p/disp-p12-3.jpg","active":true,"sort":103},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":370}},{"id":"disp-053","product":{"name":"NIC EZ-Pass rotary files (blue)","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":360,"image":"img/p/disp-p12-2.jpg","active":true,"sort":104},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":360}},{"id":"disp-054","product":{"name":"NIC O retreatment rotary files","category":"علاج عصب","description":"فايلات إعادة علاج","unit":"علبة","retailPrice":380,"image":"img/p/disp-p12-5.jpg","active":true,"sort":105},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":380}},{"id":"disp-055-1","product":{"name":"NIC Taper gold - Taper 4","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":310,"image":null,"active":true,"sort":106,"groupName":"NIC Taper gold","variant":"Taper 4"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":310}},{"id":"disp-055-2","product":{"name":"NIC Taper gold - Taper 6","category":"علاج عصب","description":"فايلات روتاري","unit":"علبة","retailPrice":345,"image":null,"active":true,"sort":107,"groupName":"NIC Taper gold","variant":"Taper 6"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":345}},{"id":"disp-056-1","product":{"name":"Forceps kit - Dreem","category":"جراحة","description":"طقم جفت خلع","unit":"طقم","retailPrice":2450,"image":"img/p/disp-p13-6.jpg","active":true,"sort":108,"groupName":"Forceps kit","variant":"Dreem"},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":2450}},{"id":"disp-056-2","product":{"name":"Forceps kit - Miltex","category":"جراحة","description":"طقم جفت خلع","unit":"طقم","retailPrice":3250,"image":"img/p/disp-p13-5.jpg","active":true,"sort":109,"groupName":"Forceps kit","variant":"Miltex"},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":3250}},{"id":"disp-057","product":{"name":"Elevator kit","category":"جراحة","description":"طقم رافعات","unit":"طقم","retailPrice":800,"image":"img/p/disp-p13-3.jpg","active":true,"sort":110},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":800}},{"id":"disp-058","product":{"name":"Elevator (Coupland, straight & curved Apexo)","category":"جراحة","description":"رافعة","unit":"قطعة","retailPrice":145,"image":"img/p/disp-p13-4.jpg","active":true,"sort":111},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":145}},{"id":"disp-059","product":{"name":"Cross bar elevator","category":"جراحة","description":"رافعة Cross bar","unit":"قطعة","retailPrice":165,"image":"img/p/disp-p13-2.jpg","active":true,"sort":112},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":165}},{"id":"disp-060","product":{"name":"Periosteal elevator","category":"جراحة","description":"رافعة سمحاق","unit":"قطعة","retailPrice":125,"image":"img/p/disp-p13-1.jpg","active":true,"sort":113},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":125}},{"id":"disp-061","product":{"name":"Tissue forceps","category":"جراحة","description":"جفت أنسجة","unit":"قطعة","retailPrice":95,"image":"img/p/disp-p14-4.jpg","active":true,"sort":114},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":95}},{"id":"disp-062-1","product":{"name":"Bone file - Welco","category":"جراحة","description":"مبرد عظم","unit":"قطعة","retailPrice":550,"image":"img/p/disp-p14-3.jpg","active":true,"sort":115,"groupName":"Bone file","variant":"Welco"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":550}},{"id":"disp-062-2","product":{"name":"Bone file - باكستاني","category":"جراحة","description":"مبرد عظم","unit":"قطعة","retailPrice":120,"image":"img/p/disp-p14-3.jpg","active":true,"sort":116,"groupName":"Bone file","variant":"باكستاني"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":120}},{"id":"disp-063","product":{"name":"Bone curette","category":"جراحة","description":"كوريت عظم","unit":"قطعة","retailPrice":90,"image":"img/p/disp-clip14.jpg","active":true,"sort":117},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":90}},{"id":"disp-064","product":{"name":"Suture (GMS)","category":"جراحة","description":"خيط جراحة","unit":"قطعة","retailPrice":35,"image":"img/p/disp-p14-2.jpg","active":true,"sort":118},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":35}},{"id":"disp-065","product":{"name":"Needle holder","category":"جراحة","description":"ماسك إبر","unit":"قطعة","retailPrice":125,"image":"img/p/disp-p14-1.jpg","active":true,"sort":119},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":125}},{"id":"disp-066","product":{"name":"Peeso reamers","category":"علاج عصب","description":"بيزو ريمر","unit":"علبة","retailPrice":230,"image":"img/p/disp-p15-5.jpg","active":true,"sort":120},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":230}},{"id":"disp-067","product":{"name":"Gates Glidden drills","category":"علاج عصب","description":"جيتس جليدن","unit":"علبة","retailPrice":250,"image":"img/p/disp-p15-0.jpg","active":true,"sort":121},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":250}},{"id":"disp-068-1","product":{"name":"Burs - Endo Z","category":"فرز","description":"فرز كاربايد وجراحة","unit":"قطعة","retailPrice":45,"image":"img/p/disp-p15-1.jpg","active":true,"sort":122,"groupName":"Burs","variant":"Endo Z"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":45}},{"id":"disp-068-2","product":{"name":"Burs - Surgical round / fissure","category":"فرز","description":"فرز كاربايد وجراحة","unit":"قطعة","retailPrice":45,"image":"img/p/disp-p15-1.jpg","active":true,"sort":123,"groupName":"Burs","variant":"Surgical round / fissure"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":45}},{"id":"disp-068-3","product":{"name":"Burs - 330 / 245 low speed","category":"فرز","description":"فرز كاربايد وجراحة","unit":"قطعة","retailPrice":45,"image":"img/p/disp-p15-1.jpg","active":true,"sort":124,"groupName":"Burs","variant":"330 / 245 low speed"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":45}},{"id":"disp-068-4","product":{"name":"Burs - Carbide high speed","category":"فرز","description":"فرز كاربايد وجراحة","unit":"قطعة","retailPrice":45,"image":"img/p/disp-p15-1.jpg","active":true,"sort":125,"groupName":"Burs","variant":"Carbide high speed"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":45}},{"id":"disp-068-5","product":{"name":"Burs - Carbide low speed","category":"فرز","description":"فرز كاربايد وجراحة","unit":"قطعة","retailPrice":45,"image":"img/p/disp-p15-1.jpg","active":true,"sort":126,"groupName":"Burs","variant":"Carbide low speed"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":45}},{"id":"disp-069-1","product":{"name":"Diamond stones - Low speed","category":"فرز","description":"حجر دايموند","unit":"قطعة","retailPrice":25,"image":"img/p/disp-p15-4.jpg","active":true,"sort":127,"groupName":"Diamond stones","variant":"Low speed"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":25}},{"id":"disp-069-2","product":{"name":"Diamond stones - High speed safe end","category":"فرز","description":"حجر دايموند","unit":"قطعة","retailPrice":25,"image":"img/p/disp-p15-4.jpg","active":true,"sort":128,"groupName":"Diamond stones","variant":"High speed safe end"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":25}},{"id":"disp-069-3","product":{"name":"Diamond stones - High speed cutting end","category":"فرز","description":"حجر دايموند","unit":"قطعة","retailPrice":25,"image":"img/p/disp-p15-4.jpg","active":true,"sort":129,"groupName":"Diamond stones","variant":"High speed cutting end"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":25}},{"id":"disp-070","product":{"name":"High speed stone","category":"فرز","description":"حجر هاي سبيد","unit":"قطعة","retailPrice":10,"image":"img/p/disp-p15-3.jpg","active":true,"sort":130},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":10}},{"id":"imp-001-1","product":{"name":"Alginate normal set - Orchids","category":"مواد الطبعات","description":"ألجينات عادي الشك","unit":"كيس","retailPrice":160,"image":"img/p/imp-p2-2.jpg","active":true,"sort":131,"groupName":"Alginate normal set","variant":"Orchids"},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":160}},{"id":"imp-001-2","product":{"name":"Alginate normal set - IQ","category":"مواد الطبعات","description":"ألجينات عادي الشك","unit":"كيس","retailPrice":195,"image":"img/p/imp-p2-2.jpg","active":true,"sort":132,"groupName":"Alginate normal set","variant":"IQ"},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":195}},{"id":"imp-001-3","product":{"name":"Alginate normal set - Cavex CA37","category":"مواد الطبعات","description":"ألجينات عادي الشك","unit":"كيس","retailPrice":485,"image":"img/p/imp-p2-2.jpg","active":true,"sort":133,"groupName":"Alginate normal set","variant":"Cavex CA37"},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":485}},{"id":"imp-001-4","product":{"name":"Alginate normal set - Zhermack Tropicalgin","category":"مواد الطبعات","description":"ألجينات عادي الشك","unit":"كيس","retailPrice":445,"image":"img/p/imp-p2-1.jpg","active":true,"sort":134,"groupName":"Alginate normal set","variant":"Zhermack Tropicalgin"},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":445}},{"id":"imp-002-1","product":{"name":"Alginate fast set - Algines","category":"مواد الطبعات","description":"ألجينات سريع الشك","unit":"كيس","retailPrice":235,"image":"img/p/imp-p2-6.jpg","active":true,"sort":135,"groupName":"Alginate fast set","variant":"Algines"},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":235}},{"id":"imp-002-2","product":{"name":"Alginate fast set - Zhermack Hydrogum 5","category":"مواد الطبعات","description":"ألجينات سريع الشك","unit":"كيس","retailPrice":505,"image":"img/p/imp-p2-5.jpg","active":true,"sort":136,"groupName":"Alginate fast set","variant":"Zhermack Hydrogum 5"},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":505}},{"id":"imp-002-3","product":{"name":"Alginate fast set - Cavex CA37 fast set","category":"مواد الطبعات","description":"ألجينات سريع الشك","unit":"كيس","retailPrice":495,"image":"img/p/imp-p2-0.jpg","active":true,"sort":137,"groupName":"Alginate fast set","variant":"Cavex CA37 fast set"},"wholesale":{"packLabel":"كيس","packQty":1,"packPrice":495}},{"id":"imp-003","product":{"name":"Alginate spatula","category":"مواد الطبعات","description":"سباتيولا ألجينات","unit":"قطعة","retailPrice":12,"image":"img/p/imp-p2-3.jpg","active":true,"sort":138},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":12}},{"id":"imp-004","product":{"name":"Rubber bowl","category":"مواد الطبعات","description":"بول ألجينات","unit":"قطعة","retailPrice":25,"image":"img/p/imp-p2-4.jpg","active":true,"sort":139},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":25}},{"id":"imp-005","product":{"name":"Silaxil large kit","category":"مواد الطبعات","description":"سيليكون تكاثفي","unit":"طقم","retailPrice":1940,"image":"img/p/imp-p2-7.jpg","active":true,"sort":140},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1940}},{"id":"imp-006","product":{"name":"Oranwash L (Zhermack)","category":"مواد الطبعات","description":"لايت بودي","unit":"عبوة","retailPrice":575,"image":"img/p/imp-p3-1.jpg","active":true,"sort":141},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":575}},{"id":"imp-007","product":{"name":"Indurent gel catalyst (Zhermack)","category":"مواد الطبعات","description":"كاتاليست","unit":"عبوة","retailPrice":525,"image":"img/p/imp-p3-0.jpg","active":true,"sort":142},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":525}},{"id":"imp-008","product":{"name":"Enersyl catalyst (Silaxil)","category":"مواد الطبعات","description":"كاتاليست","unit":"عبوة","retailPrice":510,"image":"img/p/imp-p3-2.jpg","active":true,"sort":143},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":510}},{"id":"imp-009","product":{"name":"Silaxil regular body","category":"مواد الطبعات","description":"ريجولار بودي","unit":"عبوة","retailPrice":535,"image":"img/p/imp-p3-3.jpg","active":true,"sort":144},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":535}},{"id":"imp-010","product":{"name":"Cavex Outline impression","category":"مواد الطبعات","description":"مادة طبعات","unit":"طقم","retailPrice":1225,"image":"img/p/imp-p3-4.jpg","active":true,"sort":145},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1225}},{"id":"imp-011-1","product":{"name":"Condensation silicone - Zhermack Zetaplus","category":"مواد الطبعات","description":"سيليكون تكاثفي","unit":"طقم","retailPrice":825,"image":"img/p/imp-p4-2.jpg","active":true,"sort":146,"groupName":"Condensation silicone","variant":"Zhermack Zetaplus"},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":825}},{"id":"imp-011-2","product":{"name":"Condensation silicone - Silaxil Box","category":"مواد الطبعات","description":"سيليكون تكاثفي","unit":"طقم","retailPrice":740,"image":"img/p/imp-p4-1.jpg","active":true,"sort":147,"groupName":"Condensation silicone","variant":"Silaxil Box"},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":740}},{"id":"imp-012","product":{"name":"Addition silicone putty (Kromopan)","category":"مواد الطبعات","description":"سيليكون إضافي","unit":"طقم","retailPrice":1400,"image":"img/p/imp-p4-0.jpg","active":true,"sort":148},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1400}},{"id":"imp-013","product":{"name":"Elite HD+ putty fast set (Zhermack)","category":"مواد الطبعات","description":"سيليكون إضافي بوتي","unit":"طقم","retailPrice":1700,"image":"img/p/imp-p4-3.jpg","active":true,"sort":149},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1700}},{"id":"imp-014-1","product":{"name":"Kromoglass - Kromoglass 2","category":"مواد الطبعات","description":"أسمنت جلاس أيونومر","unit":"عبوة","retailPrice":1560,"image":"img/p/imp-p4-4.jpg","active":true,"sort":150,"groupName":"Kromoglass","variant":"Kromoglass 2"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1560}},{"id":"imp-014-2","product":{"name":"Kromoglass - Kromoglass 3","category":"مواد الطبعات","description":"أسمنت جلاس أيونومر","unit":"عبوة","retailPrice":1380,"image":"img/p/imp-p4-6.jpg","active":true,"sort":151,"groupName":"Kromoglass","variant":"Kromoglass 3"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1380}},{"id":"imp-015","product":{"name":"Elite HD+ light body fast set (Zhermack)","category":"مواد الطبعات","description":"سيليكون إضافي لايت بودي","unit":"عبوة","retailPrice":1370,"image":"img/p/imp-p4-5.jpg","active":true,"sort":152},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1370}},{"id":"rest-001-1","product":{"name":"Bond - Adentbond","category":"حشو وترميم","description":"بوند","unit":"عبوة","retailPrice":360,"image":"img/p/rest-p2-3.jpg","active":true,"sort":153,"groupName":"Bond","variant":"Adentbond"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":360}},{"id":"rest-001-2","product":{"name":"Bond - Gluma","category":"حشو وترميم","description":"بوند","unit":"عبوة","retailPrice":620,"image":"img/p/rest-p2-2.jpg","active":true,"sort":154,"groupName":"Bond","variant":"Gluma"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":620}},{"id":"rest-001-3","product":{"name":"Bond - Ruby Bond","category":"حشو وترميم","description":"بوند","unit":"عبوة","retailPrice":400,"image":"img/p/rest-p2-1.jpg","active":true,"sort":155,"groupName":"Bond","variant":"Ruby Bond"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":400}},{"id":"rest-001-4","product":{"name":"Bond - Bisco All-Bond 4 ml","category":"حشو وترميم","description":"بوند","unit":"عبوة","retailPrice":2190,"image":"img/p/rest-p2-0.jpg","active":true,"sort":156,"groupName":"Bond","variant":"Bisco All-Bond 4 ml"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":2190}},{"id":"rest-001-5","product":{"name":"Bond - Bisco All-Bond 0.5 ml","category":"حشو وترميم","description":"بوند","unit":"عبوة","retailPrice":445,"image":"img/p/rest-p2-0.jpg","active":true,"sort":157,"groupName":"Bond","variant":"Bisco All-Bond 0.5 ml"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":445}},{"id":"rest-002-1","product":{"name":"Composite - Ruby CompNano","category":"حشو وترميم","description":"كومبوزيت","unit":"سرنجة","retailPrice":195,"image":"img/p/rest-p2-6.jpg","active":true,"sort":158,"groupName":"Composite","variant":"Ruby CompNano"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":195}},{"id":"rest-002-2","product":{"name":"Composite - Charisma","category":"حشو وترميم","description":"كومبوزيت","unit":"سرنجة","retailPrice":590,"image":"img/p/rest-p2-9.jpg","active":true,"sort":159,"groupName":"Composite","variant":"Charisma"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":590}},{"id":"rest-002-3","product":{"name":"Composite - Shofu Beautifil","category":"حشو وترميم","description":"كومبوزيت","unit":"سرنجة","retailPrice":905,"image":"img/p/rest-p2-4.jpg","active":true,"sort":160,"groupName":"Composite","variant":"Shofu Beautifil"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":905}},{"id":"rest-002-4","product":{"name":"Composite - Tetric N-Ceram","category":"حشو وترميم","description":"كومبوزيت","unit":"سرنجة","retailPrice":1330,"image":"img/p/rest-p2-5.jpg","active":true,"sort":161,"groupName":"Composite","variant":"Tetric N-Ceram"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":1330}},{"id":"rest-003-1","product":{"name":"Flowable composite - Ruby Flow","category":"حشو وترميم","description":"كومبوزيت فلو","unit":"سرنجة","retailPrice":190,"image":"img/p/rest-p2-14.jpg","active":true,"sort":162,"groupName":"Flowable composite","variant":"Ruby Flow"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":190}},{"id":"rest-003-2","product":{"name":"Flowable composite - Meta Nexcomp Flow","category":"حشو وترميم","description":"كومبوزيت فلو","unit":"سرنجة","retailPrice":280,"image":"img/p/rest-p2-8.jpg","active":true,"sort":163,"groupName":"Flowable composite","variant":"Meta Nexcomp Flow"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":280}},{"id":"rest-003-3","product":{"name":"Flowable composite - Max Flow","category":"حشو وترميم","description":"كومبوزيت فلو","unit":"سرنجة","retailPrice":120,"image":"img/p/rest-p2-7.jpg","active":true,"sort":164,"groupName":"Flowable composite","variant":"Max Flow"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":120}},{"id":"rest-004-1","product":{"name":"Etch - Meta Etchant","category":"حشو وترميم","description":"إتشنج","unit":"سرنجة","retailPrice":120,"image":"img/p/rest-p2-15.jpg","active":true,"sort":165,"groupName":"Etch","variant":"Meta Etchant"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":120}},{"id":"rest-004-2","product":{"name":"Etch - Etch Plus","category":"حشو وترميم","description":"إتشنج","unit":"سرنجة","retailPrice":60,"image":"img/p/rest-p2-12.jpg","active":true,"sort":166,"groupName":"Etch","variant":"Etch Plus"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":60}},{"id":"rest-004-3","product":{"name":"Etch - Super Etch","category":"حشو وترميم","description":"إتشنج","unit":"سرنجة","retailPrice":110,"image":"img/p/rest-p2-11.jpg","active":true,"sort":167,"groupName":"Etch","variant":"Super Etch"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":110}},{"id":"rest-004-4","product":{"name":"Etch - Top Etch","category":"حشو وترميم","description":"إتشنج","unit":"سرنجة","retailPrice":40,"image":"img/p/rest-p2-10.jpg","active":true,"sort":168,"groupName":"Etch","variant":"Top Etch"},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":40}},{"id":"rest-005-1","product":{"name":"Wooden wedges - صيني","category":"عزل وماتريكس","description":"أوتاد خشب ٢٠٠ قطعة","unit":"علبة","retailPrice":120,"image":"img/p/rest-p2-13.jpg","active":true,"sort":169,"groupName":"Wooden wedges","variant":"صيني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":120}},{"id":"rest-005-2","product":{"name":"Wooden wedges - روسي","category":"عزل وماتريكس","description":"أوتاد خشب ٢٠٠ قطعة","unit":"علبة","retailPrice":160,"image":"img/p/rest-p2-13.jpg","active":true,"sort":170,"groupName":"Wooden wedges","variant":"روسي"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":160}},{"id":"rest-006","product":{"name":"OT Primer","category":"حشو وترميم","description":"برايمر","unit":"عبوة","retailPrice":250,"image":"img/p/rest-p3-3.jpg","active":true,"sort":171},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":250}},{"id":"rest-007","product":{"name":"3M Single Bond Universal","category":"حشو وترميم","description":"بوند","unit":"عبوة","retailPrice":2100,"image":"img/p/rest-p3-1.jpg","active":true,"sort":172},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":2100}},{"id":"rest-008","product":{"name":"One Coat Bond SL (Coltene)","category":"حشو وترميم","description":"بوند","unit":"عبوة","retailPrice":680,"image":"img/p/rest-p3-0.jpg","active":true,"sort":173},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":680}},{"id":"rest-009","product":{"name":"Kerr Herculite composite kit","category":"حشو وترميم","description":"طقم كومبوزيت","unit":"طقم","retailPrice":3030,"image":"img/p/rest-p3-2.jpg","active":true,"sort":174},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":3030}},{"id":"rest-010","product":{"name":"NexCore","category":"حشو وترميم","description":"كور بيلد أب","unit":"عبوة","retailPrice":1470,"image":"img/p/rest-p3-4.jpg","active":true,"sort":175},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1470}},{"id":"rest-011","product":{"name":"Jen-Radiance Molar (flow & bulk fill)","category":"حشو وترميم","description":"كومبوزيت","unit":"سرنجة","retailPrice":1200,"image":"img/p/rest-p4-3.jpg","active":true,"sort":176},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":1200}},{"id":"rest-012","product":{"name":"Omnichroma Blocker (Tokuyama)","category":"حشو وترميم","description":"كومبوزيت","unit":"سرنجة","retailPrice":1500,"image":"img/p/rest-p4-1.jpg","active":true,"sort":177},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":1500}},{"id":"rest-013","product":{"name":"Zircon Fill","category":"حشو وترميم","description":"كومبوزيت","unit":"سرنجة","retailPrice":640,"image":"img/p/rest-p4-4.jpg","active":true,"sort":178},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":640}},{"id":"rest-014","product":{"name":"Dentsply Sirona composite","category":"حشو وترميم","description":"كومبوزيت","unit":"عبوة","retailPrice":1340,"image":"img/p/rest-p4-2.jpg","active":true,"sort":179},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1340}},{"id":"rest-015","product":{"name":"Capo Bulk Fill (Schütz Dental)","category":"حشو وترميم","description":"كومبوزيت بلك فيل","unit":"سرنجة","retailPrice":780,"image":"img/p/rest-p4-5.jpg","active":true,"sort":180},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":780}},{"id":"rest-016","product":{"name":"Bisco porcelain etchant","category":"تركيبات وأسمنت","description":"إتشنج بورسلين","unit":"سرنجة","retailPrice":1000,"image":"img/p/rest-p5-1.jpg","active":true,"sort":181},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":1000}},{"id":"rest-017","product":{"name":"Porcelain etchant (Ultradent)","category":"تركيبات وأسمنت","description":"إتشنج بورسلين","unit":"سرنجة","retailPrice":570,"image":"img/p/rest-p5-0.jpg","active":true,"sort":182},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":570}},{"id":"rest-018","product":{"name":"One-Fil PT putty","category":"حشو وترميم","description":"كومبوزيت","unit":"عبوة","retailPrice":580,"image":"img/p/rest-p5-2.jpg","active":true,"sort":183},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":580}},{"id":"rest-019","product":{"name":"Silane (Ultradent)","category":"تركيبات وأسمنت","description":"سيلان","unit":"سرنجة","retailPrice":450,"image":"img/p/rest-p5-3.jpg","active":true,"sort":184},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":450}},{"id":"rest-020","product":{"name":"ViscoStat (Ultradent)","category":"تركيبات وأسمنت","description":"مرقئ","unit":"سرنجة","retailPrice":385,"image":"img/p/rest-p5-4.jpg","active":true,"sort":185},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":385}},{"id":"rest-021","product":{"name":"everX Posterior","category":"حشو وترميم","description":"كومبوزيت مقوى بالألياف","unit":"كبسولة","retailPrice":200,"image":"img/p/rest-p6-1.jpg","active":true,"sort":186},"wholesale":{"packLabel":"كبسولة","packQty":1,"packPrice":200}},{"id":"rest-022","product":{"name":"Riva Light Cure GI capsule","category":"حشو وترميم","description":"جلاس أيونومر كبسولة","unit":"كبسولة","retailPrice":150,"image":"img/p/rest-p6-0.jpg","active":true,"sort":187},"wholesale":{"packLabel":"كبسولة","packQty":1,"packPrice":150}},{"id":"rest-023","product":{"name":"Ionolux AC","category":"حشو وترميم","description":"جلاس أيونومر كبسولة","unit":"كبسولة","retailPrice":130,"image":"img/p/rest-p6-2.jpg","active":true,"sort":188},"wholesale":{"packLabel":"كبسولة","packQty":1,"packPrice":130}},{"id":"rest-024","product":{"name":"Medifil capsule","category":"حشو وترميم","description":"جلاس أيونومر كبسولة","unit":"كبسولة","retailPrice":115,"image":"img/p/rest-p6-3.jpg","active":true,"sort":189},"wholesale":{"packLabel":"كبسولة","packQty":1,"packPrice":115}},{"id":"rest-025","product":{"name":"G-CEM capsule (resin cement)","category":"تركيبات وأسمنت","description":"أسمنت راتنجي كبسولة","unit":"كبسولة","retailPrice":230,"image":"img/p/rest-p6-4.jpg","active":true,"sort":190},"wholesale":{"packLabel":"كبسولة","packQty":1,"packPrice":230}},{"id":"rest-026","product":{"name":"Metapex","category":"علاج عصب","description":"حشو قنوات مؤقت","unit":"عبوة","retailPrice":550,"image":"img/p/rest-p7-1.jpg","active":true,"sort":191},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":550}},{"id":"rest-027","product":{"name":"Well-Pex","category":"علاج عصب","description":"حشو قنوات مؤقت","unit":"عبوة","retailPrice":680,"image":"img/p/rest-p7-0.jpg","active":true,"sort":192},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":680}},{"id":"rest-028","product":{"name":"Biner LC","category":"حشو وترميم","description":"قاعدة ضوئية","unit":"عبوة","retailPrice":560,"image":"img/p/rest-p7-2.jpg","active":true,"sort":193},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":560}},{"id":"rest-029","product":{"name":"Urbical (calcium hydroxide)","category":"حشو وترميم","description":"كالسيوم هيدروكسيد","unit":"عبوة","retailPrice":820,"image":"img/p/rest-p7-3.jpg","active":true,"sort":194},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":820}},{"id":"rest-030","product":{"name":"Charmcore","category":"حشو وترميم","description":"كور بيلد أب","unit":"عبوة","retailPrice":720,"image":"img/p/rest-p7-4.jpg","active":true,"sort":195},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":720}},{"id":"rest-031","product":{"name":"CeraSeal","category":"علاج عصب","description":"سيلر بيوسيراميك","unit":"عبوة","retailPrice":2200,"image":"img/p/rest-p8-1.jpg","active":true,"sort":196},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":2200}},{"id":"rest-032","product":{"name":"Well-Root ST","category":"علاج عصب","description":"سيلر بيوسيراميك","unit":"عبوة","retailPrice":800,"image":"img/p/rest-p8-0.jpg","active":true,"sort":197},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":800}},{"id":"rest-033","product":{"name":"C-Root SP","category":"علاج عصب","description":"سيلر بيوسيراميك","unit":"عبوة","retailPrice":1630,"image":"img/p/rest-p8-2.jpg","active":true,"sort":198},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1630}},{"id":"rest-034","product":{"name":"Dia-Root","category":"علاج عصب","description":"سيلر بيوسيراميك","unit":"عبوة","retailPrice":1840,"image":"img/p/rest-p8-3.jpg","active":true,"sort":199},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1840}},{"id":"rest-035","product":{"name":"Metapaste","category":"علاج عصب","description":"حشو قنوات مؤقت","unit":"عبوة","retailPrice":550,"image":"img/p/rest-p8-4.jpg","active":true,"sort":200},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":550}},{"id":"rest-036-1","product":{"name":"MTA - Bio MTA","category":"علاج عصب","description":"إم تي إيه","unit":"عبوة","retailPrice":90,"image":"img/p/rest-p9-1.jpg","active":true,"sort":201,"groupName":"MTA","variant":"Bio MTA"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":90}},{"id":"rest-036-2","product":{"name":"MTA - EG MTA","category":"علاج عصب","description":"إم تي إيه","unit":"عبوة","retailPrice":400,"image":"img/p/rest-p9-5.jpg","active":true,"sort":202,"groupName":"MTA","variant":"EG MTA"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":400}},{"id":"rest-037","product":{"name":"FlexDam (light cure)","category":"عزل وماتريكس","description":"حاجز لثوي ضوئي","unit":"سرنجة","retailPrice":155,"image":"img/p/rest-p9-0.jpg","active":true,"sort":203},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":155}},{"id":"rest-038","product":{"name":"TheraCal LC","category":"حشو وترميم","description":"قاعدة ضوئية","unit":"سرنجة","retailPrice":225,"image":"img/p/rest-p9-2.jpg","active":true,"sort":204},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":225}},{"id":"rest-039","product":{"name":"Medicem","category":"تركيبات وأسمنت","description":"أسمنت جلاس أيونومر","unit":"عبوة","retailPrice":1820,"image":"img/p/rest-p9-3.jpg","active":true,"sort":205},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1820}},{"id":"rest-040","product":{"name":"Medifil","category":"حشو وترميم","description":"جلاس أيونومر حشو","unit":"عبوة","retailPrice":1685,"image":"img/p/rest-p9-4.jpg","active":true,"sort":206},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1685}},{"id":"rest-041","product":{"name":"Micron Superior","category":"حشو وترميم","description":"جلاس أيونومر حشو","unit":"عبوة","retailPrice":520,"image":"img/p/rest-p10-1.jpg","active":true,"sort":207},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":520}},{"id":"rest-042","product":{"name":"Micron Luting","category":"تركيبات وأسمنت","description":"أسمنت جلاس أيونومر","unit":"عبوة","retailPrice":520,"image":"img/p/rest-p10-0.jpg","active":true,"sort":208},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":520}},{"id":"rest-043","product":{"name":"Glass ionomer cement (China)","category":"تركيبات وأسمنت","description":"أسمنت جلاس أيونومر","unit":"عبوة","retailPrice":75,"image":"img/p/rest-p10-2.jpg","active":true,"sort":209},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":75}},{"id":"rest-044","product":{"name":"Zinconol","category":"تركيبات وأسمنت","description":"زنك أكسيد يوجينول","unit":"عبوة","retailPrice":570,"image":"img/p/rest-p10-3.jpg","active":true,"sort":210},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":570}},{"id":"rest-045","product":{"name":"Poly Zinc+","category":"تركيبات وأسمنت","description":"أسمنت بولي كربوكسيلات","unit":"عبوة","retailPrice":455,"image":"img/p/rest-p10-4.jpg","active":true,"sort":211},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":455}},{"id":"rest-046-1","product":{"name":"Nova glass ionomer - حشو (Filling)","category":"حشو وترميم","description":"جلاس أيونومر","unit":"عبوة","retailPrice":690,"image":"img/p/rest-p11-4.jpg","active":true,"sort":212,"groupName":"Nova glass ionomer","variant":"حشو (Filling)"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":690}},{"id":"rest-046-2","product":{"name":"Nova glass ionomer - لصق (Cement)","category":"حشو وترميم","description":"جلاس أيونومر","unit":"عبوة","retailPrice":720,"image":"img/p/rest-p11-3.jpg","active":true,"sort":213,"groupName":"Nova glass ionomer","variant":"لصق (Cement)"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":720}},{"id":"rest-047","product":{"name":"EZ-Cure PDL","category":"علاج عصب","description":"كلورهيكسيدين داخل الجيب","unit":"عبوة","retailPrice":150,"image":"img/p/rest-p11-0.jpg","active":true,"sort":214},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":150}},{"id":"rest-048","product":{"name":"Alvola gel","category":"جراحة","description":"جل للتجويف بعد الخلع","unit":"عبوة","retailPrice":50,"image":"img/p/rest-p11-2.jpg","active":true,"sort":215},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":50}},{"id":"rest-049","product":{"name":"Alvocure (iodoform paste)","category":"جراحة","description":"معجون يودوفورم","unit":"عبوة","retailPrice":800,"image":"img/p/rest-p11-1.jpg","active":true,"sort":216},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":800}},{"id":"rest-050-1","product":{"name":"Polish paste - Alpha-Pro","category":"تلميع وتبييض","description":"معجون تلميع","unit":"عبوة","retailPrice":245,"image":"img/p/rest-p12-7.jpg","active":true,"sort":217,"groupName":"Polish paste","variant":"Alpha-Pro"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":245}},{"id":"rest-050-2","product":{"name":"Polish paste - Prophylaxis paste (Chem)","category":"تلميع وتبييض","description":"معجون تلميع","unit":"عبوة","retailPrice":70,"image":"img/p/rest-p12-6.jpg","active":true,"sort":218,"groupName":"Polish paste","variant":"Prophylaxis paste (Chem)"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":70}},{"id":"rest-050-3","product":{"name":"Polish paste - علبة كبيرة","category":"تلميع وتبييض","description":"معجون تلميع","unit":"عبوة","retailPrice":140,"image":"img/p/rest-p12-0.jpg","active":true,"sort":219,"groupName":"Polish paste","variant":"علبة كبيرة"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":140}},{"id":"rest-051","product":{"name":"WhiteSmile light whitening LC","category":"تلميع وتبييض","description":"تبييض في العيادة","unit":"طقم","retailPrice":1975,"image":"img/p/rest-p12-1.jpg","active":true,"sort":220},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1975}},{"id":"rest-052","product":{"name":"Cavex Bite & White shade correction","category":"تلميع وتبييض","description":"تصحيح اللون","unit":"طقم","retailPrice":1935,"image":"img/p/rest-p12-8.jpg","active":true,"sort":221},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1935}},{"id":"rest-053","product":{"name":"Devon White bleaching system","category":"تلميع وتبييض","description":"تبييض","unit":"طقم","retailPrice":1650,"image":"img/p/rest-p12-5.jpg","active":true,"sort":222},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":1650}},{"id":"rest-054","product":{"name":"Glass ionomer capsule","category":"حشو وترميم","description":"جلاس أيونومر كبسولة","unit":"كبسولة","retailPrice":150,"image":"img/p/rest-p12-3.jpg","active":true,"sort":223},"wholesale":{"packLabel":"كبسولة","packQty":1,"packPrice":150}},{"id":"rest-055","product":{"name":"Acrotemp","category":"تركيبات وأسمنت","description":"حشو مؤقت","unit":"عبوة","retailPrice":100,"image":"img/p/rest-p13-1.jpg","active":true,"sort":224},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":100}},{"id":"rest-056","product":{"name":"T-Fill","category":"تركيبات وأسمنت","description":"حشو مؤقت","unit":"عبوة","retailPrice":115,"image":"img/p/rest-p13-0.jpg","active":true,"sort":225},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":115}},{"id":"rest-057","product":{"name":"Litrak","category":"تركيبات وأسمنت","description":"حشو مؤقت","unit":"عبوة","retailPrice":255,"image":"img/p/rest-p13-2.jpg","active":true,"sort":226},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":255}},{"id":"rest-058","product":{"name":"GLX Temp","category":"تركيبات وأسمنت","description":"حشو مؤقت","unit":"عبوة","retailPrice":70,"image":"img/p/rest-p13-3.jpg","active":true,"sort":227},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":70}},{"id":"rest-059","product":{"name":"Orafil-G","category":"تركيبات وأسمنت","description":"حشو مؤقت","unit":"عبوة","retailPrice":195,"image":"img/p/rest-p13-4.jpg","active":true,"sort":228},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":195}},{"id":"rest-060","product":{"name":"Rubber dam puncher","category":"عزل وماتريكس","description":"خرامة رابر دام","unit":"قطعة","retailPrice":405,"image":"img/p/rest-p14-0.jpg","active":true,"sort":229},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":405}},{"id":"rest-061","product":{"name":"Clamp holder","category":"عزل وماتريكس","description":"ماسك كلامب","unit":"قطعة","retailPrice":310,"image":"img/p/rest-p14-1.jpg","active":true,"sort":230},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":310}},{"id":"rest-062-1","product":{"name":"Rubber dam clamps - باكستاني","category":"عزل وماتريكس","description":"كلامب","unit":"قطعة","retailPrice":33,"image":"img/p/rest-p14-2.jpg","active":true,"sort":231,"groupName":"Rubber dam clamps","variant":"باكستاني"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":33}},{"id":"rest-062-2","product":{"name":"Rubber dam clamps - KSK","category":"عزل وماتريكس","description":"كلامب","unit":"قطعة","retailPrice":395,"image":"img/p/rest-p14-2.jpg","active":true,"sort":232,"groupName":"Rubber dam clamps","variant":"KSK"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":395}},{"id":"rest-063","product":{"name":"Anterior sectional matrix","category":"عزل وماتريكس","description":"ماتريكس أمامي","unit":"علبة","retailPrice":200,"image":"img/p/rest-p14-9.jpg","active":true,"sort":233},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":200}},{"id":"rest-064-1","product":{"name":"Rubber dam sheets - Dental Dam","category":"عزل وماتريكس","description":"شيت رابر دام","unit":"علبة","retailPrice":340,"image":"img/p/rest-p14-8.jpg","active":true,"sort":234,"groupName":"Rubber dam sheets","variant":"Dental Dam"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":340}},{"id":"rest-064-2","product":{"name":"Rubber dam sheets - Sanctuary Silk","category":"عزل وماتريكس","description":"شيت رابر دام","unit":"علبة","retailPrice":495,"image":"img/p/rest-p14-5.jpg","active":true,"sort":235,"groupName":"Rubber dam sheets","variant":"Sanctuary Silk"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":495}},{"id":"rest-064-3","product":{"name":"Rubber dam sheets - Sanctuary","category":"عزل وماتريكس","description":"شيت رابر دام","unit":"علبة","retailPrice":380,"image":"img/p/rest-p14-4.jpg","active":true,"sort":236,"groupName":"Rubber dam sheets","variant":"Sanctuary"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":380}},{"id":"rest-064-4","product":{"name":"Rubber dam sheets - Lamingo Flex Dam","category":"عزل وماتريكس","description":"شيت رابر دام","unit":"علبة","retailPrice":305,"image":"img/p/rest-p14-6.jpg","active":true,"sort":237,"groupName":"Rubber dam sheets","variant":"Lamingo Flex Dam"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":305}},{"id":"rest-064-5","product":{"name":"Rubber dam sheets - Dental Dam sheets","category":"عزل وماتريكس","description":"شيت رابر دام","unit":"علبة","retailPrice":340,"image":"img/p/rest-p14-7.jpg","active":true,"sort":238,"groupName":"Rubber dam sheets","variant":"Dental Dam sheets"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":340}},{"id":"rest-064-6","product":{"name":"Rubber dam sheets - Panther","category":"عزل وماتريكس","description":"شيت رابر دام","unit":"علبة","retailPrice":370,"image":"img/p/rest-p14-3.jpg","active":true,"sort":239,"groupName":"Rubber dam sheets","variant":"Panther"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":370}},{"id":"rest-065-1","product":{"name":"Sectional matrix - صيني","category":"عزل وماتريكس","description":"ماتريكس سكشونال","unit":"علبة","retailPrice":145,"image":"img/p/rest-p15-0.jpg","active":true,"sort":240,"groupName":"Sectional matrix","variant":"صيني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":145}},{"id":"rest-065-2","product":{"name":"Sectional matrix - روسي","category":"عزل وماتريكس","description":"ماتريكس سكشونال","unit":"علبة","retailPrice":1080,"image":"img/p/rest-p15-0.jpg","active":true,"sort":241,"groupName":"Sectional matrix","variant":"روسي"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":1080}},{"id":"rest-066-1","product":{"name":"Finishing & polishing kit - صيني","category":"تلميع وتبييض","description":"طقم تشطيب وتلميع","unit":"طقم","retailPrice":145,"image":"img/p/rest-p15-6.jpg","active":true,"sort":242,"groupName":"Finishing & polishing kit","variant":"صيني"},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":145}},{"id":"rest-066-2","product":{"name":"Finishing & polishing kit - روسي","category":"تلميع وتبييض","description":"طقم تشطيب وتلميع","unit":"طقم","retailPrice":390,"image":"img/p/rest-p15-1.jpg","active":true,"sort":243,"groupName":"Finishing & polishing kit","variant":"روسي"},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":390}},{"id":"rest-067-1","product":{"name":"Celluloid strips - صيني","category":"عزل وماتريكس","description":"شرائط سليولويد","unit":"علبة","retailPrice":80,"image":"img/p/rest-p15-8.jpg","active":true,"sort":244,"groupName":"Celluloid strips","variant":"صيني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":80}},{"id":"rest-067-2","product":{"name":"Celluloid strips - روسي","category":"عزل وماتريكس","description":"شرائط سليولويد","unit":"علبة","retailPrice":15,"image":"img/p/rest-p15-8.jpg","active":true,"sort":245,"groupName":"Celluloid strips","variant":"روسي"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":15}},{"id":"rest-068-1","product":{"name":"Finishing & polishing discs - صيني","category":"تلميع وتبييض","description":"أقراص تلميع","unit":"علبة","retailPrice":140,"image":"img/p/rest-p15-3.jpg","active":true,"sort":246,"groupName":"Finishing & polishing discs","variant":"صيني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":140}},{"id":"rest-068-2","product":{"name":"Finishing & polishing discs - روسي","category":"تلميع وتبييض","description":"أقراص تلميع","unit":"علبة","retailPrice":350,"image":"img/p/rest-p15-3.jpg","active":true,"sort":247,"groupName":"Finishing & polishing discs","variant":"روسي"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":350}},{"id":"rest-069","product":{"name":"Silicone polish brushes","category":"تلميع وتبييض","description":"فرشة تلميع سيليكون","unit":"قطعتين","retailPrice":5,"image":"img/p/rest-p15-4.jpg","active":true,"sort":248},"wholesale":{"packLabel":"قطعتين","packQty":1,"packPrice":5}},{"id":"rest-070","product":{"name":"Saddle matrix refill (L-M-S)","category":"عزل وماتريكس","description":"ماتريكس","unit":"علبة","retailPrice":230,"image":"img/p/rest-p16-0.jpg","active":true,"sort":249},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":230}},{"id":"rest-071","product":{"name":"DR Ring","category":"عزل وماتريكس","description":"حلقة ماتريكس","unit":"قطعة","retailPrice":400,"image":"img/p/rest-p16-1.jpg","active":true,"sort":250},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":400}},{"id":"rest-072-1","product":{"name":"Finishing strips - لونين","category":"تلميع وتبييض","description":"شرائط تشطيب","unit":"علبة","retailPrice":80,"image":"img/p/rest-p16-4.jpg","active":true,"sort":251,"groupName":"Finishing strips","variant":"لونين"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":80}},{"id":"rest-072-2","product":{"name":"Finishing strips - ٤ ألوان","category":"تلميع وتبييض","description":"شرائط تشطيب","unit":"علبة","retailPrice":140,"image":"img/p/rest-p16-5.jpg","active":true,"sort":252,"groupName":"Finishing strips","variant":"٤ ألوان"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":140}},{"id":"rest-073-1","product":{"name":"Spiral wheel - قطعة واحدة","category":"تلميع وتبييض","description":"عجلة تلميع","unit":"قطعة","retailPrice":95,"image":"img/p/rest-p16-2.jpg","active":true,"sort":253,"groupName":"Spiral wheel","variant":"قطعة واحدة"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":95}},{"id":"rest-073-2","product":{"name":"Spiral wheel - طقم ٦ قطع","category":"تلميع وتبييض","description":"عجلة تلميع","unit":"قطعة","retailPrice":550,"image":"img/p/rest-p16-2.jpg","active":true,"sort":254,"groupName":"Spiral wheel","variant":"طقم ٦ قطع"},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":550}},{"id":"rest-074","product":{"name":"Sectional matrix refill (L-M-S)","category":"عزل وماتريكس","description":"ماتريكس","unit":"علبة","retailPrice":125,"image":"img/p/rest-p16-3.jpg","active":true,"sort":255},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":125}},{"id":"rest-075","product":{"name":"Diafil Flow","category":"حشو وترميم","description":"كومبوزيت فلو","unit":"سرنجة","retailPrice":285,"image":"img/p/rest-p17-2.jpg","active":true,"sort":256},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":285}},{"id":"rest-076","product":{"name":"Charmfil Flow","category":"حشو وترميم","description":"كومبوزيت فلو","unit":"سرنجة","retailPrice":285,"image":"img/p/rest-p17-0.jpg","active":true,"sort":257},"wholesale":{"packLabel":"سرنجة","packQty":1,"packPrice":285}},{"id":"rest-077","product":{"name":"SDF (silver diamine fluoride)","category":"حشو وترميم","description":"فلورايد","unit":"عبوة","retailPrice":400,"image":"img/p/rest-p17-3.jpg","active":true,"sort":258},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":400}},{"id":"rest-078-1","product":{"name":"K-files - Mani original","category":"علاج عصب","description":"فايلات يدوي","unit":"علبة","retailPrice":195,"image":"img/p/rest-p17-6.jpg","active":true,"sort":259,"groupName":"K-files","variant":"Mani original"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":195}},{"id":"rest-078-2","product":{"name":"K-files - صيني","category":"علاج عصب","description":"فايلات يدوي","unit":"علبة","retailPrice":70,"image":"img/p/rest-p17-1.jpg","active":true,"sort":260,"groupName":"K-files","variant":"صيني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":70}},{"id":"rest-079-1","product":{"name":"H-files - Mani original","category":"علاج عصب","description":"فايلات يدوي","unit":"علبة","retailPrice":195,"image":"img/p/rest-p17-5.jpg","active":true,"sort":261,"groupName":"H-files","variant":"Mani original"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":195}},{"id":"rest-079-2","product":{"name":"H-files - صيني","category":"علاج عصب","description":"فايلات يدوي","unit":"علبة","retailPrice":70,"image":"img/p/rest-p17-4.jpg","active":true,"sort":262,"groupName":"H-files","variant":"صيني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":70}},{"id":"rest-080-1","product":{"name":"Spreaders 15-40 - Mani original","category":"علاج عصب","description":"سبريدر","unit":"علبة","retailPrice":80,"image":"img/p/rest-p18-4.jpg","active":true,"sort":263,"groupName":"Spreaders 15-40","variant":"Mani original"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":80}},{"id":"rest-080-2","product":{"name":"Spreaders 15-40 - صيني","category":"علاج عصب","description":"سبريدر","unit":"علبة","retailPrice":80,"image":"img/p/rest-p18-4.jpg","active":true,"sort":264,"groupName":"Spreaders 15-40","variant":"صيني"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":80}},{"id":"rest-081","product":{"name":"C-files","category":"علاج عصب","description":"فايلات C","unit":"علبة","retailPrice":165,"image":"img/p/rest-p18-1.jpg","active":true,"sort":265},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":165}},{"id":"rest-082-1","product":{"name":"D-finders - Mani original","category":"علاج عصب","description":"فايلات D-finder","unit":"علبة","retailPrice":295,"image":"img/p/rest-p18-0.jpg","active":true,"sort":266,"groupName":"D-finders","variant":"Mani original"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":295}},{"id":"rest-082-2","product":{"name":"D-finders - Dota","category":"علاج عصب","description":"فايلات D-finder","unit":"علبة","retailPrice":215,"image":"img/p/rest-p18-0.jpg","active":true,"sort":267,"groupName":"D-finders","variant":"Dota"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":215}},{"id":"rest-083","product":{"name":"File #8","category":"علاج عصب","description":"فايل ٨","unit":"علبة","retailPrice":95,"image":"img/p/rest-p18-2.jpg","active":true,"sort":268},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":95}},{"id":"rest-084","product":{"name":"Disposable syringe","category":"مستهلكات","description":"سرنجة","unit":"قطعة","retailPrice":3,"image":"img/p/rest-p18-3.jpg","active":true,"sort":269},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":3}},{"id":"rest-085-1","product":{"name":"Gutta percha (Meta) - 15/40","category":"علاج عصب","description":"جوتا بيركا ١٢٠ قطعة","unit":"علبة","retailPrice":120,"image":"img/p/rest-p19-4.jpg","active":true,"sort":270,"groupName":"Gutta percha (Meta)","variant":"15/40"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":120}},{"id":"rest-085-2","product":{"name":"Gutta percha (Meta) - 45/80","category":"علاج عصب","description":"جوتا بيركا ١٢٠ قطعة","unit":"علبة","retailPrice":120,"image":"img/p/rest-p19-4.jpg","active":true,"sort":271,"groupName":"Gutta percha (Meta)","variant":"45/80"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":120}},{"id":"rest-086","product":{"name":"Gutta percha taper 4","category":"علاج عصب","description":"جوتا بيركا","unit":"علبة","retailPrice":90,"image":"img/p/rest-p19-0.jpg","active":true,"sort":272},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":90}},{"id":"rest-087-1","product":{"name":"Gutta percha #25 taper (2-4) - قطعة واحدة","category":"علاج عصب","description":"جوتا بيركا","unit":"عبوة","retailPrice":25,"image":"img/p/rest-p19-5.jpg","active":true,"sort":273,"groupName":"Gutta percha #25 taper (2-4)","variant":"قطعة واحدة"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":25}},{"id":"rest-087-2","product":{"name":"Gutta percha #25 taper (2-4) - علبة","category":"علاج عصب","description":"جوتا بيركا","unit":"عبوة","retailPrice":125,"image":"img/p/rest-p19-5.jpg","active":true,"sort":274,"groupName":"Gutta percha #25 taper (2-4)","variant":"علبة"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":125}},{"id":"rest-088-1","product":{"name":"Gutta percha #30 taper (2-4) - قطعة واحدة","category":"علاج عصب","description":"جوتا بيركا","unit":"عبوة","retailPrice":30,"image":"img/p/rest-p19-1.jpg","active":true,"sort":275,"groupName":"Gutta percha #30 taper (2-4)","variant":"قطعة واحدة"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":30}},{"id":"rest-088-2","product":{"name":"Gutta percha #30 taper (2-4) - علبة","category":"علاج عصب","description":"جوتا بيركا","unit":"عبوة","retailPrice":145,"image":"img/p/rest-p19-1.jpg","active":true,"sort":276,"groupName":"Gutta percha #30 taper (2-4)","variant":"علبة"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":145}},{"id":"rest-089","product":{"name":"Formocresol (EG Dent)","category":"علاج عصب","description":"فورموكريزول","unit":"عبوة","retailPrice":95,"image":"img/p/rest-p19-3.jpg","active":true,"sort":277},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":95}},{"id":"rest-090-1","product":{"name":"Paper points (Pure) - 15/40","category":"علاج عصب","description":"بيبر بوينت","unit":"علبة","retailPrice":90,"image":"img/p/rest-p20-3.jpg","active":true,"sort":278,"groupName":"Paper points (Pure)","variant":"15/40"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":90}},{"id":"rest-090-2","product":{"name":"Paper points (Pure) - 45/80","category":"علاج عصب","description":"بيبر بوينت","unit":"علبة","retailPrice":90,"image":"img/p/rest-p20-3.jpg","active":true,"sort":279,"groupName":"Paper points (Pure)","variant":"45/80"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":90}},{"id":"rest-091-1","product":{"name":"Paper points taper 4 - 25","category":"علاج عصب","description":"بيبر بوينت","unit":"علبة","retailPrice":90,"image":"img/p/rest-p20-4.jpg","active":true,"sort":280,"groupName":"Paper points taper 4","variant":"25"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":90}},{"id":"rest-091-2","product":{"name":"Paper points taper 4 - 30","category":"علاج عصب","description":"بيبر بوينت","unit":"علبة","retailPrice":90,"image":"img/p/rest-p20-4.jpg","active":true,"sort":281,"groupName":"Paper points taper 4","variant":"30"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":90}},{"id":"rest-091-3","product":{"name":"Paper points taper 4 - 35","category":"علاج عصب","description":"بيبر بوينت","unit":"علبة","retailPrice":90,"image":"img/p/rest-p20-4.jpg","active":true,"sort":282,"groupName":"Paper points taper 4","variant":"35"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":90}},{"id":"rest-091-4","product":{"name":"Paper points taper 4 - 40","category":"علاج عصب","description":"بيبر بوينت","unit":"علبة","retailPrice":90,"image":"img/p/rest-p20-4.jpg","active":true,"sort":283,"groupName":"Paper points taper 4","variant":"40"},"wholesale":{"packLabel":"علبة","packQty":1,"packPrice":90}},{"id":"rest-092","product":{"name":"Sodium hypochlorite (Top)","category":"علاج عصب","description":"هيبوكلوريت","unit":"عبوة","retailPrice":38,"image":"img/p/rest-p20-0.jpg","active":true,"sort":284},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":38}},{"id":"rest-093","product":{"name":"Top EDTA","category":"علاج عصب","description":"EDTA","unit":"عبوة","retailPrice":55,"image":"img/p/rest-p20-1.jpg","active":true,"sort":285},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":55}},{"id":"rest-094","product":{"name":"Top Chlorhexidine","category":"علاج عصب","description":"كلورهيكسيدين","unit":"عبوة","retailPrice":40,"image":"img/p/rest-p20-2.jpg","active":true,"sort":286},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":40}},{"id":"rest-095-1","product":{"name":"Endo sealer - AdSeal","category":"علاج عصب","description":"سيلر","unit":"عبوة","retailPrice":670,"image":"img/p/rest-p21-0.jpg","active":true,"sort":287,"groupName":"Endo sealer","variant":"AdSeal"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":670}},{"id":"rest-095-2","product":{"name":"Endo sealer - Sealmate","category":"علاج عصب","description":"سيلر","unit":"عبوة","retailPrice":845,"image":"img/p/rest-p21-1.jpg","active":true,"sort":288,"groupName":"Endo sealer","variant":"Sealmate"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":845}},{"id":"rest-096","product":{"name":"Endo ruler","category":"علاج عصب","description":"مسطرة إندو","unit":"قطعة","retailPrice":65,"image":"img/p/rest-p21-2.jpg","active":true,"sort":289},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":65}},{"id":"rest-097","product":{"name":"Plugger (Welco)","category":"علاج عصب","description":"بلجر","unit":"قطعة","retailPrice":480,"image":"img/p/rest-p21-4.jpg","active":true,"sort":290},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":480}},{"id":"rest-098","product":{"name":"Post drills (initial & final)","category":"تركيبات وأسمنت","description":"دريل بوست","unit":"طقم","retailPrice":175,"image":"img/p/rest-p21-3.jpg","active":true,"sort":291},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":175}},{"id":"rest-099","product":{"name":"Depth cutter","category":"تلميع وتبييض","description":"فرزة عمق","unit":"قطعة","retailPrice":30,"image":"img/p/rest-clip21.jpg","active":true,"sort":292},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":30}},{"id":"rest-100","product":{"name":"Impression trays","category":"مواد الطبعات","description":"طوابع طبعات","unit":"قطعة","retailPrice":15,"image":"img/p/rest-p22-1.jpg","active":true,"sort":293},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":15}},{"id":"rest-101","product":{"name":"Sectional trays","category":"مواد الطبعات","description":"طوابع جزئية","unit":"قطعة","retailPrice":15,"image":"img/p/rest-p22-3.jpg","active":true,"sort":294},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":15}},{"id":"rest-102","product":{"name":"Retraction cord (GI-PAK)","category":"تركيبات وأسمنت","description":"خيط لثة","unit":"عبوة","retailPrice":95,"image":"img/p/rest-p22-4.jpg","active":true,"sort":295},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":95}},{"id":"rest-103","product":{"name":"Dispensing gun","category":"مواد الطبعات","description":"جن","unit":"قطعة","retailPrice":340,"image":"img/p/rest-p22-5.jpg","active":true,"sort":296},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":340}},{"id":"rest-104-1","product":{"name":"Temporary crown material - Han Temp Crown","category":"تركيبات وأسمنت","description":"مادة تركيبات مؤقتة","unit":"عبوة","retailPrice":1310,"image":"img/p/rest-p22-7.jpg","active":true,"sort":297,"groupName":"Temporary crown material","variant":"Han Temp Crown"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1310}},{"id":"rest-104-2","product":{"name":"Temporary crown material - CharmTemp Crown","category":"تركيبات وأسمنت","description":"مادة تركيبات مؤقتة","unit":"عبوة","retailPrice":1540,"image":"img/p/rest-p22-6.jpg","active":true,"sort":298,"groupName":"Temporary crown material","variant":"CharmTemp Crown"},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1540}},{"id":"rest-105","product":{"name":"Rogin fiber post kit","category":"تركيبات وأسمنت","description":"طقم فايبر بوست","unit":"طقم","retailPrice":830,"image":"img/p/rest-p23-0.jpg","active":true,"sort":299},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":830}},{"id":"rest-106","product":{"name":"Italian fiber post (Bioloren)","category":"تركيبات وأسمنت","description":"فايبر بوست","unit":"قطعة","retailPrice":95,"image":"img/p/rest-p23-1.jpg","active":true,"sort":300},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":95}},{"id":"rest-107","product":{"name":"Fiber post kit (China)","category":"تركيبات وأسمنت","description":"طقم فايبر بوست","unit":"طقم","retailPrice":115,"image":"img/p/rest-p23-2.jpg","active":true,"sort":301},"wholesale":{"packLabel":"طقم","packQty":1,"packPrice":115}},{"id":"rest-108","product":{"name":"Metal post","category":"تركيبات وأسمنت","description":"بوست معدن","unit":"قطعة","retailPrice":5,"image":"img/p/rest-p23-3.jpg","active":true,"sort":302},"wholesale":{"packLabel":"قطعة","packQty":1,"packPrice":5}},{"id":"rest-109","product":{"name":"Han resin luting cement","category":"تركيبات وأسمنت","description":"أسمنت راتنجي","unit":"عبوة","retailPrice":970,"image":"img/p/rest-p23-4.jpg","active":true,"sort":303},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":970}},{"id":"rest-110","product":{"name":"Cavex temporary cement","category":"تركيبات وأسمنت","description":"أسمنت مؤقت","unit":"عبوة","retailPrice":745,"image":"img/p/rest-p24-0.jpg","active":true,"sort":304},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":745}},{"id":"rest-111","product":{"name":"Han temporary cement","category":"تركيبات وأسمنت","description":"أسمنت مؤقت","unit":"عبوة","retailPrice":410,"image":"img/p/rest-p24-1.jpg","active":true,"sort":305},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":410}},{"id":"rest-112","product":{"name":"CharmTemp temporary cement","category":"تركيبات وأسمنت","description":"أسمنت مؤقت","unit":"عبوة","retailPrice":375,"image":"img/p/rest-p24-2.jpg","active":true,"sort":306},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":375}},{"id":"rest-113","product":{"name":"TotalCem (self-adhesive resin cement)","category":"تركيبات وأسمنت","description":"أسمنت راتنجي","unit":"عبوة","retailPrice":1980,"image":"img/p/rest-p24-3.jpg","active":true,"sort":307},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1980}},{"id":"rest-114","product":{"name":"SuperCem (self-adhesive resin cement)","category":"تركيبات وأسمنت","description":"أسمنت راتنجي","unit":"عبوة","retailPrice":1100,"image":"img/p/rest-p24-4.jpg","active":true,"sort":308},"wholesale":{"packLabel":"عبوة","packQty":1,"packPrice":1100}}];
+
+const tierPct = (q, s) => q >= s.tier2Qty ? s.tier2Pct : q >= s.tier1Qty ? s.tier1Pct : 0;
+
+// حساب الطلب: نفس الحساب في المتجر ولوحة الإدارة (للمراجعة)، وكل المبالغ بالجنيه الصحيح
+// نسبة الزيادة على الأسعار (من الإعدادات): markupPct لأسعار الطلبة، وclinicMarkupPct لأسعار العيادات. السعر المخزن هو الأساس، والزيادة تُضاف عند العرض والحساب
+// التقريب: لأقرب جنيه تحت ١٠٠، ولأقرب ٥ جنيه من ١٠٠ فأكثر
+const markPrice = (v, pct) => {
+  if (v == null || !pct) return v;
+  const x = v * (1 + pct / 100);
+  return x >= 100 ? Math.round(x / 5) * 5 : Math.round(x);
+};
+const markProduct = (p, pct, wPct = pct) => !p ? p : { ...p, retailPrice: markPrice(p.retailPrice, pct), ...(p.wholesale ? { wholesale: markWholesale(p.wholesale, wPct) } : {}) };
+const markWholesale = (w, pct) => (!w || !pct) ? w : { ...w, packPrice: markPrice(w.packPrice, pct) };
+
+function quote({ section, items, products, wholesale, s, payment, delivery }) {
+  const lines = [];
+  let subtotal = 0, itemsTotal = 0, count = 0;
+  for (const [pid, qtyRaw] of items) {
+    const qty = Math.max(0, Math.floor(qtyRaw));
+    const p = products[pid];
+    if (!p || !qty) continue;
+    if (section === 'student') {
+      if (p.retailPrice == null) continue;
+      const line = Math.round(p.retailPrice * qty);
+      lines.push({ productId: pid, name: p.name, unit: p.unit, qty, price: p.retailPrice, pct: 0, line });
+      subtotal += line; itemsTotal += line;
+    } else {
+      const w = wholesale[pid];
+      if (!w) continue;
+      const pct = tierPct(qty, s), gross = Math.round(w.packPrice * qty), line = Math.round(gross * (1 - pct / 100));
+      lines.push({ productId: pid, name: p.name, unit: w.packLabel, qty, price: w.packPrice, pct, line });
+      subtotal += gross; itemsTotal += line;
+    }
+    count += qty;
+  }
+  let fee = 0, cod = 0;
+  if (section === 'student') fee = delivery === 'home' ? Number(s.studentDeliveryFee) : 0;
+  else {
+    fee = itemsTotal >= s.clinicFreeDeliveryOver ? 0 : Number(s.clinicDeliveryFee);
+    if (payment === 'cod') cod = Math.round(itemsTotal * s.codDiscountPct / 100);
+  }
+  const volDisc = subtotal - itemsTotal;
+  return {
+    lines, count, subtotal, itemsTotal, volDisc, codDisc: cod,
+    discount: volDisc + cod, deliveryFee: fee, total: itemsTotal - cod + fee,
+    belowMin: section === 'clinic' && itemsTotal < s.minWholesale
+  };
+}
+
+// حالة الآجل من بيانات العيادة
+function creditState(c, s, now = Date.now()) {
+  const used = Number(c?.used || 0), limit = Number(c?.creditLimit || 0);
+  const lateDays = c?.oldestDue && now > c.oldestDue ? Math.floor((now - c.oldestDue) / DAY) : 0;
+  const paused = !!c?.oldestDue && now >= c.oldestDue + s.pauseAfterDays * DAY;
+  return { used, limit, available: Math.max(0, limit - used), lateDays, paused, usedPct: limit ? Math.min(100, used / limit * 100) : (used ? 100 : 0) };
+}
+
+const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function genOrderId(prefix) {
+  const a = new Uint32Array(6);
+  crypto.getRandomValues(a);
+  return prefix + '-' + [...a].map(x => ID_CHARS[x % ID_CHARS.length]).join('');
+}
+
+// ضغط الصورة قبل حفظها (Firestore يقبل حتى ١ ميجا للمستند)
+async function compressImage(file, maxSide = 1400, maxChars = 850000) {
+  if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('الملف لازم يكون صورة JPG أو PNG أو WEBP');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('تعذر قراءة الصورة')); i.src = url; });
+    let side = maxSide, q = 0.8, out = '';
+    for (let k = 0; k < 8; k++) {
+      const scale = Math.min(1, side / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/jpeg', q);
+      if (out.length <= maxChars) return out;
+      if (q > 0.5) q -= 0.1; else side = Math.round(side * 0.75);
+    }
+    throw new Error('الصورة كبيرة جدًا، جرّب صورة أصغر');
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// رسائل قصيرة ونوافذ
+function toast(msg, kind = '') {
+  let box = $('#toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind; t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function openModal(html, wide = false) {
+  let w = $('#mwrap');
+  if (!w) {
+    w = document.createElement('div'); w.id = 'mwrap'; w.className = 'mwrap';
+    w.innerHTML = '<div class="modal" id="modal" role="dialog" aria-modal="true"></div>';
+    w.addEventListener('mousedown', e => { if (e.target === w) closeModal(); });
+    document.body.appendChild(w);
+  }
+  w.hidden = false;
+  const m = $('#modal'); m.classList.toggle('wide', wide); m.innerHTML = html; m.scrollTop = 0;
+  const f = m.querySelector('input:not([type=hidden]):not([disabled]),select,textarea'); if (f) f.focus();
+}
+function closeModal() { const w = $('#mwrap'); if (w) { w.hidden = true; $('#modal').innerHTML = ''; } }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function errMsg(e) {
+  const c = e?.code || '';
+  const map = {
+    'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة.',
+    'auth/wrong-password': 'البريد أو كلمة المرور غير صحيحة.',
+    'auth/user-not-found': 'لا يوجد حساب بهذا البريد.',
+    'auth/email-already-in-use': 'هذا البريد مسجل بالفعل. سجّل الدخول أو استخدم بريدًا آخر.',
+    'auth/weak-password': 'كلمة المرور ضعيفة. استخدم ٨ أحرف على الأقل.',
+    'auth/invalid-email': 'البريد الإلكتروني غير صحيح.',
+    'auth/too-many-requests': 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+    'auth/network-request-failed': 'تعذر الاتصال بالإنترنت. تأكد من الاتصال وحاول مرة أخرى.',
+    'permission-denied': 'العملية غير مسموح بها. حدّث الصفحة وحاول مرة أخرى، ولو تكررت تواصل معنا.',
+    'unavailable': 'تعذر الاتصال بالخادم. حاول مرة أخرى.'
+  };
+  return map[c] || e?.message || 'حدث خطأ غير متوقع.';
+}
+
+function waLink(num, text = '') {
+  const d = latin(num).replace(/^0/, '20').replace(/\D/g, '');
+  return d ? `https://wa.me/${d}${text ? '?text=' + encodeURIComponent(text) : ''}` : '';
+}
+
+function downloadText(filename, text, type = 'text/csv;charset=utf-8') {
+  const blob = new Blob(['﻿' + text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ===== api.js =====
+// طبقة البيانات: Firebase عند وجود الإعدادات في config.js، وإلا وضع تجريبي محفوظ في المتصفح
+
+const SDK = '12.19.0';
+const isLive = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+
+async function createApi() {
+  return isLive ? firebaseApi() : demoApi();
+}
+
+const ORDER_FIELDS = o => ({
+  section: o.section, clinicId: o.clinicId ?? null, customerName: o.customerName, phone: o.phone,
+  university: o.university || '', studyYear: o.studyYear || '', delivery: o.delivery, address: o.address || '',
+  payment: o.payment, hasReceipt: !!o.hasReceipt, items: o.items, subtotal: o.subtotal, discount: o.discount,
+  deliveryFee: o.deliveryFee, total: o.total, status: o.status, notes: o.notes || '', adminNotes: '', paidAt: null
+});
+const sortProducts = list => list.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.name).localeCompare(String(b.name), 'ar'));
+
+// ============================================================
+//  Firebase
+// ============================================================
+// تنظيف الإيميل: يشيل المسافات وعلامات الاتجاه المخفية اللي بتتكتب أحيانًا في الصفحات العربي
+const cleanEmail = e => String(e || '').replace(/[\s\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').toLowerCase();
+
+async function firebaseApi() {
+  const base = `https://www.gstatic.com/firebasejs/${SDK}/`;
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+  ]);
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = A.getAuth(app);
+  // تخزين محلي للبيانات: التطبيق يفتح بآخر بيانات محفوظة حتى بدون إنترنت
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch { db = F.getFirestore(app); }
+  const { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, orderBy, limit, writeBatch, serverTimestamp, Timestamp } = F;
+
+  const conv = v => (v && typeof v.toMillis === 'function') ? v.toMillis() : v;
+  const norm = snap => { const d = snap.data(), o = { id: snap.id }; for (const k in d) o[k] = conv(d[k]); return o; };
+  const ts = ms => ms ? Timestamp.fromMillis(ms) : null;
+
+  let user = null;
+  await new Promise(res => { const un = A.onAuthStateChanged(auth, u => { user = u; un(); res(); }); });
+  const me = () => user ? { uid: user.uid, email: user.email } : null;
+
+  const api = {
+    live: true,
+    user: me,
+    onAuth(cb) { A.onAuthStateChanged(auth, u => { user = u; cb(me()); }); },
+    async signIn(email, pw) { await A.signInWithEmailAndPassword(auth, cleanEmail(email), pw); },
+    async signOut() { await A.signOut(auth); },
+    async resetPassword(email) { await A.sendPasswordResetEmail(auth, cleanEmail(email)); },
+    async signUpClinic(d, license) {
+      const cred = await A.createUserWithEmailAndPassword(auth, cleanEmail(d.email), d.password);
+      const uid = cred.user.uid;
+      const b = writeBatch(db);
+      b.set(doc(db, 'clinics', uid), {
+        clinicName: d.clinicName, doctorName: d.doctorName, syndicateNo: d.syndicateNo, phone: d.phone,
+        email: cleanEmail(d.email), governorate: d.governorate, address: d.address, taxNo: d.taxNo,
+        hasLicense: !!license, status: 'pending', creditLimit: 0, termsDays: 0, used: 0, oldestDue: null,
+        lastOrder: '', createdAt: serverTimestamp()
+      });
+      if (license) b.set(doc(db, 'licenses', uid), { data: license, createdAt: serverTimestamp() });
+      await b.commit();
+    },
+
+    async getSettings() {
+      const s = await getDoc(doc(db, 'config', 'settings'));
+      return { ...DEFAULT_SETTINGS, ...(s.exists() ? s.data() : {}) };
+    },
+    async listProducts() {
+      const r = await getDocs(query(collection(db, 'products'), where('active', '==', true)));
+      return sortProducts(r.docs.map(norm));
+    },
+    async listWholesale() {
+      const r = await getDocs(collection(db, 'wholesale'));
+      return Object.fromEntries(r.docs.map(x => [x.id, x.data()]));
+    },
+    async myClinic() {
+      if (!user) return null;
+      const s = await getDoc(doc(db, 'clinics', user.uid));
+      return s.exists() ? norm(s) : null;
+    },
+    async myOrders() {
+      if (!user) return [];
+      const r = await getDocs(query(collection(db, 'orders'), where('clinicId', '==', user.uid)));
+      return r.docs.map(norm).sort((a, b) => b.createdAt - a.createdAt);
+    },
+    // التحقق من صلاحية الإدارة: ننتظر تجهيز توكن الدخول، ونعيد المحاولة مرتين لو Firestore لسه ما استلمش الدخول
+    async isAdmin() {
+      const u = user || auth.currentUser;
+      if (!u) return false;
+      let lastErr = null;
+      for (let i = 0; i < 3; i++) {
+        try {
+          await u.getIdToken();
+          const snap = await (F.getDocFromServer || getDoc)(doc(db, 'admins', u.uid));
+          return snap.exists();
+        } catch (e) { lastErr = e; await new Promise(r => setTimeout(r, 900 * (i + 1))); }
+      }
+      console.error('isAdmin', lastErr);
+      throw new Error('admin-check: ' + (lastErr?.code || lastErr?.message || 'unknown'));
+    },
+
+    // order: حقول الطلب المحسوبة من quote() · extra: { receipt, clinic }
+    async placeOrder(order, extra = {}) {
+      let lastErr;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const id = genOrderId(order.section === 'student' ? 'S' : 'C');
+        let clinic = extra.clinic;
+        if (order.payment === 'credit') clinic = await api.myClinic();
+        const dueMs = order.payment === 'credit' ? Date.now() + clinic.termsDays * DAY : null;
+        const data = { ...ORDER_FIELDS(order), orderNo: id, dueDate: ts(dueMs), createdAt: serverTimestamp() };
+        const b = writeBatch(db);
+        b.set(doc(db, 'orders', id), data);
+        b.set(doc(db, 'tracking', id), { status: data.status, total: data.total, section: data.section, payment: data.payment, hasReceipt: data.hasReceipt, createdAt: serverTimestamp() });
+        if (extra.receipt) b.set(doc(db, 'receipts', id), { data: extra.receipt, createdAt: serverTimestamp() });
+        if (order.payment === 'credit') {
+          const patch = { used: Number(clinic.used || 0) + data.total, lastOrder: id };
+          if (!clinic.oldestDue) patch.oldestDue = data.dueDate;
+          b.update(doc(db, 'clinics', clinic.id), patch);
+        }
+        try { await b.commit(); return { orderNo: id, total: data.total, dueDate: dueMs, status: data.status }; }
+        catch (e) { lastErr = e; if (e.code !== 'permission-denied') throw e; }
+      }
+      throw lastErr;
+    },
+    async track(id) {
+      const s = await getDoc(doc(db, 'tracking', id.trim().toUpperCase()));
+      return s.exists() ? norm(s) : null;
+    },
+    async attachReceipt(id, data) {
+      const b = writeBatch(db);
+      b.set(doc(db, 'receipts', id), { data, createdAt: serverTimestamp() });
+      b.update(doc(db, 'orders', id), { status: 'payment_review', hasReceipt: true });
+      b.update(doc(db, 'tracking', id), { status: 'payment_review', hasReceipt: true });
+      await b.commit();
+    },
+
+    // ---------- الإدارة ----------
+    async ensureSettings() {
+      const ref = doc(db, 'config', 'settings');
+      if (!(await getDoc(ref)).exists()) await setDoc(ref, DEFAULT_SETTINGS);
+    },
+    async saveSettings(s) { await setDoc(doc(db, 'config', 'settings'), s, { merge: true }); },
+    async listOrders() {
+      const r = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(2000)));
+      return r.docs.map(norm);
+    },
+    async getReceipt(id) { const s = await getDoc(doc(db, 'receipts', id)); return s.exists() ? s.data().data : null; },
+    async getLicense(uid) { const s = await getDoc(doc(db, 'licenses', uid)); return s.exists() ? s.data().data : null; },
+    async setOrderStatus(o, status) {
+      const b = writeBatch(db);
+      b.update(doc(db, 'orders', o.id), { status });
+      b.set(doc(db, 'tracking', o.id), { status }, { merge: true });
+      await b.commit();
+      if (o.payment === 'credit' && o.clinicId) await api.recomputeClinic(o.clinicId);
+    },
+    async setCreditPaid(o, paid) {
+      await updateDoc(doc(db, 'orders', o.id), { paidAt: paid ? serverTimestamp() : null });
+      if (o.clinicId) await api.recomputeClinic(o.clinicId);
+    },
+    async saveAdminNotes(id, adminNotes) { await updateDoc(doc(db, 'orders', id), { adminNotes }); },
+    async recomputeClinic(uid) {
+      const r = await getDocs(query(collection(db, 'orders'), where('clinicId', '==', uid)));
+      let used = 0, oldest = null;
+      r.docs.map(norm).forEach(o => {
+        if (o.payment === 'credit' && !o.paidAt && o.status !== 'cancelled') {
+          used += o.total; if (o.dueDate && (!oldest || o.dueDate < oldest)) oldest = o.dueDate;
+        }
+      });
+      await updateDoc(doc(db, 'clinics', uid), { used, oldestDue: ts(oldest) });
+    },
+    async listAllProducts() {
+      const [p, w] = await Promise.all([getDocs(collection(db, 'products')), getDocs(collection(db, 'wholesale'))]);
+      const wm = Object.fromEntries(w.docs.map(x => [x.id, x.data()]));
+      return sortProducts(p.docs.map(x => ({ ...norm(x), wholesale: wm[x.id] || null })));
+    },
+    async saveProduct(id, p, w) {
+      const ref = id ? doc(db, 'products', id) : doc(collection(db, 'products'));
+      const b = writeBatch(db);
+      b.set(ref, p);
+      if (w) b.set(doc(db, 'wholesale', ref.id), w); else b.delete(doc(db, 'wholesale', ref.id));
+      await b.commit();
+      return ref.id;
+    },
+    async deleteProduct(id) {
+      const b = writeBatch(db);
+      b.delete(doc(db, 'products', id)); b.delete(doc(db, 'wholesale', id));
+      await b.commit();
+    },
+    async seedSamples() {
+      // الكتالوج أكبر من حد العملية الواحدة في Firestore (٥٠٠)، فبيتكتب على دفعات
+      for (let i = 0; i < SAMPLE_PRODUCTS.length; i += 200) {
+        const b = writeBatch(db);
+        SAMPLE_PRODUCTS.slice(i, i + 200).forEach(x => {
+          b.set(doc(db, 'products', x.id), x.product);
+          if (x.wholesale) b.set(doc(db, 'wholesale', x.id), x.wholesale);
+        });
+        await b.commit();
+      }
+    },
+    async listClinics() {
+      const r = await getDocs(collection(db, 'clinics'));
+      return r.docs.map(norm).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    },
+    async updateClinic(uid, patch) { await updateDoc(doc(db, 'clinics', uid), patch); }
+  };
+  return api;
+}
+
+// ============================================================
+//  الوضع التجريبي (بدون Firebase): البيانات في متصفحك فقط
+// ============================================================
+const DEMO_KEY = 'medica-demo-v5', DEMO_SESSION = 'medica-demo-session';
+const DEMO_ACCOUNTS = {
+  clinic: { email: 'clinic@demo.medica', password: 'demo1234' },
+  admin: { email: 'admin@demo.medica', password: 'demo1234' }
+};
+
+function demoSeed() {
+  const now = Date.now(), t0 = startOfToday();
+  const s = { ...DEFAULT_SETTINGS };
+  const products = {}, wholesale = {};
+  SAMPLE_PRODUCTS.forEach(x => { products[x.id] = { id: x.id, ...x.product }; if (x.wholesale) wholesale[x.id] = { ...x.wholesale }; });
+  const db = {
+    settings: s, products, wholesale, orders: {}, tracking: {}, receipts: {}, licenses: {},
+    users: {
+      [DEMO_ACCOUNTS.admin.email]: { uid: 'admin-1', password: DEMO_ACCOUNTS.admin.password },
+      [DEMO_ACCOUNTS.clinic.email]: { uid: 'clinic-1', password: DEMO_ACCOUNTS.clinic.password },
+      'smilecare@demo.medica': { uid: 'clinic-2', password: 'demo1234' },
+      'karim@demo.medica': { uid: 'clinic-3', password: 'demo1234' },
+      'sara@demo.medica': { uid: 'clinic-4', password: 'demo1234' }
+    },
+    admins: { 'admin-1': true },
+    clinics: {
+      'clinic-1': { clinicName: 'عيادة د. منى سامي', doctorName: 'د. منى سامي', syndicateNo: '31877', phone: '01001234567', email: DEMO_ACCOUNTS.clinic.email, governorate: 'القاهرة', address: '١٥ ش مكرم عبيد، مدينة نصر، القاهرة', taxNo: '', hasLicense: false, status: 'approved', creditLimit: 50000, termsDays: 30, used: 0, oldestDue: null, lastOrder: '', createdAt: now - 90 * DAY },
+      'clinic-2': { clinicName: 'مركز سمايل كير', doctorName: 'د. هشام رءوف', syndicateNo: '22410', phone: '01112223334', email: 'smilecare@demo.medica', governorate: 'القاهرة', address: 'المعادي، القاهرة', taxNo: '548-221-903', hasLicense: false, status: 'approved', creditLimit: 120000, termsDays: 60, used: 0, oldestDue: null, lastOrder: '', createdAt: now - 120 * DAY },
+      'clinic-3': { clinicName: 'عيادة د. كريم فؤاد', doctorName: 'د. كريم فؤاد', syndicateNo: '40552', phone: '01223334445', email: 'karim@demo.medica', governorate: 'السويس', address: 'حي الأربعين، السويس', taxNo: '', hasLicense: false, status: 'approved', creditLimit: 30000, termsDays: 30, used: 0, oldestDue: null, lastOrder: '', createdAt: now - 70 * DAY },
+      'clinic-4': { clinicName: 'عيادة د. سارة نبيل', doctorName: 'د. سارة نبيل', syndicateNo: '48213', phone: '01556667778', email: 'sara@demo.medica', governorate: 'الإسكندرية', address: 'سموحة، الإسكندرية', taxNo: '', hasLicense: false, status: 'pending', creditLimit: 0, termsDays: 0, used: 0, oldestDue: null, lastOrder: '', createdAt: now - 2 * DAY }
+    }
+  };
+  const mprod = Object.fromEntries(Object.entries(products).map(([k2, v]) => [k2, markProduct(v, s.markupPct)]));
+  const mwh = Object.fromEntries(Object.entries(wholesale).map(([k2, v]) => [k2, markWholesale(v, s.clinicMarkupPct)]));
+  let k = 0;
+  const add = (section, cid, items, payment, daysAgo, status, extra = {}) => {
+    const q = quote({ section, items, products: mprod, wholesale: mwh, s, payment, delivery: extra.delivery || (section === 'clinic' ? 'home' : s.pickupPoints[0]) });
+    const id = (section === 'student' ? 'S-' : 'C-') + ['K7Q2MD', 'R4TX9B', 'H8WC3N', 'P2LZ6V', 'A9FJ4E', 'M3UY7G', 'D6NB2S', 'W5KE8T', 'Z4QH6R'][k++];
+    const c = cid ? db.clinics[cid] : null;
+    const createdAt = t0 - daysAgo * DAY + 10 * 3600e3 + k * 900e3;
+    db.orders[id] = {
+      id, orderNo: id, section, clinicId: cid, customerName: c ? c.doctorName : extra.name, phone: c ? c.phone : extra.phone,
+      university: extra.uni || '', studyYear: extra.year || '', delivery: section === 'clinic' ? 'home' : (extra.delivery || s.pickupPoints[0]),
+      address: c ? c.address : (extra.address || ''), payment, hasReceipt: !!extra.receipt, items: q.lines,
+      subtotal: q.subtotal, discount: q.discount, deliveryFee: q.deliveryFee, total: q.total, status,
+      dueDate: payment === 'credit' ? createdAt + c.termsDays * DAY : null, paidAt: extra.paid ? createdAt + 20 * DAY : null,
+      notes: '', adminNotes: '', createdAt
+    };
+    db.tracking[id] = { id, status, total: q.total, section, payment, hasReceipt: !!extra.receipt, createdAt };
+  };
+  const pick = name => (SAMPLE_PRODUCTS.find(x => x.product.name === name) || SAMPLE_PRODUCTS[0]).id;
+  add('clinic', 'clinic-1', [[pick('Composite - Charisma'), 2], [pick('Gloves (Wessam)'), 3]], 'credit', 49, 'delivered', { paid: true });
+  add('clinic', 'clinic-3', [[pick('Burs - Carbide high speed'), 10], [pick('Alginate fast set - Algines'), 4]], 'credit', 55, 'delivered');
+  add('clinic', 'clinic-1', [[pick('Bond - Gluma'), 1], [pick('K-files - Mani original'), 3]], 'credit', 37, 'delivered');
+  add('clinic', 'clinic-2', [[pick('High speed contra (Coxo)'), 1], [pick('Light cure - Max Cure'), 1], [pick('Gloves (Wessam)'), 10]], 'credit', 25, 'delivered');
+  add('clinic', 'clinic-1', [[pick('Composite - Charisma'), 1], [pick('Face masks'), 3], [pick('Endo sealer - AdSeal'), 2]], 'credit', 19, 'delivered');
+  add('student', null, [[pick('Composite - Ruby CompNano'), 2], [pick('Etch - Top Etch'), 2]], 'cod', 1, 'shipping', { name: 'يوسف عادل', phone: '01012345678', uni: 'جامعة عين شمس', year: 'الثالثة', delivery: 'home', address: 'مدينة نصر، القاهرة' });
+  add('clinic', 'clinic-2', [[pick('Bond - Bisco All-Bond 4 ml'), 1], [pick('Etch - Meta Etchant'), 2]], 'cod', 1, 'preparing');
+  add('student', null, [[pick('K-files - Mani original'), 2], [pick('Gutta percha (Meta) - 15/40'), 1], [pick('Paper points (Pure) - 15/40'), 1]], 'instapay', 0, 'payment_review', { name: 'مريم خالد', phone: '01198765432', uni: 'جامعة الجلالة الأهلية', year: 'الرابعة', receipt: true });
+  add('student', null, [[pick('Burs - Carbide high speed'), 6], [pick('Diamond stones - High speed cutting end'), 8], [pick('Mouth mirror - رأس مرآة باكستاني'), 2]], 'cod', 0, 'new', { name: 'عمر ياسر', phone: '01234567890', uni: 'جامعة القاهرة', year: 'الثالثة', delivery: s.pickupPoints[1] });
+  Object.keys(db.clinics).forEach(cid => recompute(db, cid));
+  return db;
+}
+function recompute(db, cid) {
+  let used = 0, oldest = null;
+  Object.values(db.orders).forEach(o => {
+    if (o.clinicId === cid && o.payment === 'credit' && !o.paidAt && o.status !== 'cancelled') {
+      used += o.total; if (!oldest || o.dueDate < oldest) oldest = o.dueDate;
+    }
+  });
+  Object.assign(db.clinics[cid], { used, oldestDue: oldest });
+}
+
+function demoApi() {
+  let db;
+  try { db = JSON.parse(localStorage.getItem(DEMO_KEY) || 'null'); } catch { db = null; }
+  if (!db || !db.products) db = demoSeed();
+  const save = () => { try { localStorage.setItem(DEMO_KEY, JSON.stringify(db)); } catch { /* المتصفح لا يسمح بالحفظ: تبقى البيانات في الذاكرة */ } };
+  save();
+  let session = null;
+  try { session = localStorage.getItem(DEMO_SESSION); } catch { }
+  const listeners = [];
+  const setSession = uid => { session = uid; try { uid ? localStorage.setItem(DEMO_SESSION, uid) : localStorage.removeItem(DEMO_SESSION); } catch { } listeners.forEach(f => f(me())); };
+  const me = () => { if (!session) return null; const e = Object.keys(db.users).find(k => db.users[k].uid === session); return e ? { uid: session, email: e } : null; };
+  const fail = (code, message) => { const e = new Error(message || code); e.code = code; throw e; };
+  const wait = (v) => new Promise(r => setTimeout(() => r(v), 120));
+  const clone = v => JSON.parse(JSON.stringify(v));
+  const requireAdmin = () => { if (!session || !db.admins[session]) fail('permission-denied'); };
+
+  const api = {
+    live: false,
+    user: me,
+    onAuth(cb) { listeners.push(cb); },
+    async signIn(email, pw) {
+      const u = db.users[email.trim().toLowerCase()];
+      if (!u || u.password !== pw) fail('auth/invalid-credential');
+      setSession(u.uid); return wait();
+    },
+    async signOut() { setSession(null); return wait(); },
+    async resetPassword() { return wait(); },
+    async signUpClinic(d, license) {
+      const email = d.email.trim().toLowerCase();
+      if (db.users[email]) fail('auth/email-already-in-use');
+      if (d.password.length < 8) fail('auth/weak-password');
+      const uid = 'clinic-' + Date.now();
+      db.users[email] = { uid, password: d.password };
+      db.clinics[uid] = { clinicName: d.clinicName, doctorName: d.doctorName, syndicateNo: d.syndicateNo, phone: d.phone, email, governorate: d.governorate, address: d.address, taxNo: d.taxNo, hasLicense: !!license, status: 'pending', creditLimit: 0, termsDays: 0, used: 0, oldestDue: null, lastOrder: '', createdAt: Date.now() };
+      if (license) db.licenses[uid] = license;
+      save(); setSession(uid); return wait();
+    },
+    async getSettings() { return wait({ ...DEFAULT_SETTINGS, ...clone(db.settings) }); },
+    async listProducts() { return wait(sortProducts(Object.values(clone(db.products)).filter(p => p.active))); },
+    async listWholesale() {
+      const c = session && db.clinics[session];
+      if (!(db.admins[session] || c?.status === 'approved')) fail('permission-denied');
+      return wait(clone(db.wholesale));
+    },
+    async myClinic() { return wait(session && db.clinics[session] ? { id: session, ...clone(db.clinics[session]) } : null); },
+    async myOrders() { return wait(clone(Object.values(db.orders).filter(o => o.clinicId === session)).sort((a, b) => b.createdAt - a.createdAt)); },
+    async isAdmin() { return wait(!!(session && db.admins[session])); },
+    async placeOrder(order, extra = {}) {
+      const s = db.settings;
+      if (order.section === 'clinic') {
+        const c = db.clinics[session];
+        if (!c || c.status !== 'approved') fail('permission-denied', 'حساب العيادة غير معتمد');
+        if (order.payment === 'credit') {
+          const st = creditState(c, s);
+          if (st.paused) fail('permission-denied', 'الشراء بالأجل متوقف بسبب فاتورة متأخرة');
+          if (order.total > st.available) fail('permission-denied', 'قيمة الطلب أكبر من المتاح من حد الائتمان');
+        }
+      }
+      const id = genOrderId(order.section === 'student' ? 'S' : 'C');
+      const createdAt = Date.now();
+      const dueDate = order.payment === 'credit' ? createdAt + db.clinics[session].termsDays * DAY : null;
+      db.orders[id] = { id, ...ORDER_FIELDS(order), orderNo: id, dueDate, createdAt };
+      db.tracking[id] = { id, status: order.status, total: order.total, section: order.section, payment: order.payment, hasReceipt: !!order.hasReceipt, createdAt };
+      if (extra.receipt) db.receipts[id] = extra.receipt;
+      if (order.payment === 'credit') recompute(db, session);
+      save();
+      return wait({ orderNo: id, total: order.total, dueDate, status: order.status });
+    },
+    async track(id) { const t = db.tracking[id.trim().toUpperCase()]; return wait(t ? clone(t) : null); },
+    async attachReceipt(id, data) {
+      const o = db.orders[id];
+      if (!o || o.status !== 'awaiting_payment') fail('permission-denied');
+      db.receipts[id] = data; o.status = 'payment_review'; o.hasReceipt = true;
+      Object.assign(db.tracking[id], { status: 'payment_review', hasReceipt: true });
+      save(); return wait();
+    },
+    // الإدارة
+    async ensureSettings() { return wait(); },
+    async saveSettings(st) { requireAdmin(); db.settings = { ...db.settings, ...clone(st) }; save(); return wait(); },
+    // نقرأ آخر نسخة محفوظة علشان طلبات تاب المتجر تظهر في لوحة الإدارة التجريبية
+    async listOrders() { requireAdmin(); try { const d = JSON.parse(localStorage.getItem(DEMO_KEY) || 'null'); if (d && d.orders) db.orders = d.orders; } catch {} return wait(clone(Object.values(db.orders)).sort((a, b) => b.createdAt - a.createdAt)); },
+    async getReceipt(id) { requireAdmin(); return wait(db.receipts[id] === true ? null : (db.receipts[id] || null)); },
+    async getLicense(uid) { requireAdmin(); return wait(db.licenses[uid] || null); },
+    async setOrderStatus(o, status) {
+      requireAdmin(); db.orders[o.id].status = status; if (db.tracking[o.id]) db.tracking[o.id].status = status;
+      if (o.clinicId) recompute(db, o.clinicId); save(); return wait();
+    },
+    async setCreditPaid(o, paid) { requireAdmin(); db.orders[o.id].paidAt = paid ? Date.now() : null; if (o.clinicId) recompute(db, o.clinicId); save(); return wait(); },
+    async saveAdminNotes(id, notes) { requireAdmin(); db.orders[id].adminNotes = notes; save(); return wait(); },
+    async recomputeClinic(uid) { requireAdmin(); recompute(db, uid); save(); return wait(); },
+    async listAllProducts() { requireAdmin(); return wait(sortProducts(Object.values(clone(db.products)).map(p => ({ ...p, wholesale: clone(db.wholesale[p.id] || null) })))); },
+    async saveProduct(id, p, w) {
+      requireAdmin(); const pid = id || 'p' + Date.now();
+      db.products[pid] = { id: pid, ...clone(p) };
+      if (w) db.wholesale[pid] = clone(w); else delete db.wholesale[pid];
+      save(); return wait(pid);
+    },
+    async deleteProduct(id) { requireAdmin(); delete db.products[id]; delete db.wholesale[id]; save(); return wait(); },
+    async seedSamples() { requireAdmin(); SAMPLE_PRODUCTS.forEach(x => { db.products[x.id] = { id: x.id, ...x.product }; if (x.wholesale) db.wholesale[x.id] = { ...x.wholesale }; }); save(); return wait(); },
+    async listClinics() { requireAdmin(); return wait(Object.entries(clone(db.clinics)).map(([id, c]) => ({ id, ...c })).sort((a, b) => b.createdAt - a.createdAt)); },
+    async updateClinic(uid, patch) { requireAdmin(); Object.assign(db.clinics[uid], clone(patch)); save(); return wait(); },
+    resetDemo() { db = demoSeed(); save(); setSession(null); }
+  };
+  return api;
+}
+
+// ===== admin.js =====
+// لوحة الإدارة: الطلبات والمنتجات والعيادات والإعدادات
+
+const A = {
+  api: null, user: null, settings: null,
+  orders: [], clinics: [], products: [],
+  view: 'dashboard', f: { sec: '', status: '', q: '', clinic: '' }, clinicTab: 'pending'
+};
+const VIEWS = ['dashboard', 'orders', 'products', 'clinics', 'settings'];
+const TITLES = { dashboard: 'لوحة التحكم', orders: 'الطلبات', products: 'المنتجات', clinics: 'العيادات', settings: 'الإعدادات' };
+const busy = (btn, on, label) => { if (!btn) return; btn.disabled = on; btn.setAttribute('aria-busy', on); if (label) btn.textContent = label; };
+const clinicName = id => A.clinics.find(c => c.id === id)?.clinicName || '';
+const needsAction = o => ['new', 'awaiting_payment', 'payment_review'].includes(o.status);
+
+// ============================================================ تشغيل
+boot();
+async function boot() {
+  try { A.api = await createApi(); }
+  catch (e) { console.error(e); $('#app').innerHTML = `<div class="login"><div class="alert danger">${ICON.alert}<span>تعذر الاتصال بـ Firebase. راجع القيم في ملف config.js.</span></div></div>`; return; }
+  if (!isLive) {
+    const d = $('#demo'); d.hidden = false;
+    d.innerHTML = `الوضع التجريبي: البيانات أمثلة ومحفوظة في متصفحك فقط. حساب المدير للتجربة: <b class="ltr">${DEMO_ACCOUNTS.admin.email}</b> / <b class="ltr">${DEMO_ACCOUNTS.admin.password}</b>`;
+  }
+  A.user = A.api.user();
+  if (A.user) { try { if (await A.api.isAdmin()) return start(); } catch (e) { console.error(e); } }
+  loginScreen();
+}
+
+function loginScreen(msg = '') {
+  $('#app').innerHTML = `<div class="login"><form id="f-login" class="card accent" novalidate>
+    ${lockup('لوحة الإدارة', 'index.html')}
+    <h2>دخول الإدارة</h2>
+    ${!isLive ? `<p class="muted small">للتجربة: <span class="ltr">${DEMO_ACCOUNTS.admin.email}</span> / <span class="ltr">${DEMO_ACCOUNTS.admin.password}</span></p>` : ''}
+    <label for="l-email">البريد الإلكتروني<input id="l-email" type="email" class="ltr" style="text-align:right" autocomplete="username"></label>
+    <label for="l-pw">كلمة المرور<input id="l-pw" type="password" autocomplete="current-password"></label>
+    <p class="err" id="l-err" role="alert">${esc(msg)}</p>
+    <div class="row between"><button class="btn" id="l-btn">دخول</button><a class="btn ghost" href="index.html">العودة إلى المتجر</a></div>
+  </form></div>`;
+}
+
+async function start() {
+  $('#app').innerHTML = '<div class="loading">جارٍ تحميل البيانات…</div>';
+  try { await A.api.ensureSettings(); await reload(); }
+  catch (e) { console.error(e); $('#app').innerHTML = `<div class="login"><div class="alert danger">${ICON.alert}<span>${esc(errMsg(e))}</span></div></div>`; return; }
+  addEventListener('hashchange', route);
+  route();
+  startWatch();
+}
+
+// ---------- متابعة الطلبات الجديدة تلقائيًا ----------
+// كل دقيقة (وكل ما ترجع للصفحة) نجيب الطلبات، ولو فيه طلب جديد: تنبيه وصوت ورقم في عنوان الصفحة
+let seenOrders = null, unseen = 0, polling = false;
+function startWatch() {
+  seenOrders = new Set(A.orders.map(o => o.id));
+  setInterval(pollOrders, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { unseen = 0; setTitle(); pollOrders(); }
+  });
+}
+async function pollOrders() {
+  if (polling || !A.user) return;
+  polling = true;
+  try {
+    const list = await A.api.listOrders();
+    const fresh = list.filter(o => !seenOrders.has(o.id));
+    A.orders = list;
+    fresh.forEach(o => seenOrders.add(o.id));
+    const busy = !$('#mwrap')?.hidden && $('#mwrap') || document.activeElement?.matches?.('input,select,textarea');
+    if (!busy) { const y = scrollY; render(); scrollTo(0, y); }
+    if (fresh.length) {
+      if (document.visibilityState !== 'visible') unseen += fresh.length;
+      setTitle();
+      beep();
+      toast(fresh.length === 1 ? `طلب جديد: ${fresh[0].id} (${money(fresh[0].total)})` : `${n(fresh.length)} طلبات جديدة`, 'ok');
+    }
+  } catch (e) { console.error('pollOrders', e); }
+  finally { polling = false; }
+}
+function setTitle() {
+  const base = TITLES[A.view] + ' · لوحة إدارة ميديكا';
+  document.title = unseen ? `(${n(unseen)}) ${base}` : base;
+}
+function beep() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const ctx = new C(), t = ctx.currentTime;
+    [[880, 0], [1175, .18]].forEach(([f, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.25, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .16);
+      o.connect(g).connect(ctx.destination); o.start(t + d); o.stop(t + d + .18);
+    });
+    setTimeout(() => ctx.close(), 600);
+  } catch {}
+}
+async function reload(what = ['settings', 'orders', 'clinics', 'products']) {
+  const jobs = {
+    settings: async () => { A.settings = await A.api.getSettings(); },
+    orders: async () => { A.orders = await A.api.listOrders(); },
+    clinics: async () => { A.clinics = await A.api.listClinics(); },
+    products: async () => { A.products = await A.api.listAllProducts(); }
+  };
+  await Promise.all(what.map(k => jobs[k]()));
+}
+function route() {
+  const h = location.hash.slice(1);
+  A.view = VIEWS.includes(h) ? h : 'dashboard';
+  closeModal(); render(); window.scrollTo(0, 0);
+}
+function render() {
+  const pending = A.clinics.filter(c => c.status === 'pending').length;
+  const act = A.orders.filter(needsAction).length;
+  const nav = [['dashboard', 'لوحة التحكم', 0], ['orders', 'الطلبات', act], ['products', 'المنتجات', 0], ['clinics', 'العيادات', pending], ['settings', 'الإعدادات', 0]];
+  $('#app').innerHTML = `<div class="shell">
+    <aside class="side">
+      ${lockup('لوحة الإدارة', '#dashboard').replace('class="lockup"', 'class="lockup rev"')}
+      <nav aria-label="أقسام الإدارة">${nav.map(([k, t, c]) => `<a href="#${k}" ${A.view === k ? 'aria-current="page"' : ''}><span>${t}</span>${c ? `<span class="badge num">${n(c)}</span>` : ''}</a>`).join('')}</nav>
+      <div class="who"><span class="ltr">${esc(A.user?.email || '')}</span><a href="index.html" target="_blank" rel="noopener">فتح المتجر</a><button class="btn ghost sm" data-act="logout">تسجيل الخروج</button></div>
+    </aside>
+    <main class="content">${V[A.view]()}</main>
+  </div>`;
+  setTitle();
+}
+
+// ============================================================ لوحة التحكم
+const V = {};
+V.dashboard = () => {
+  const t0 = startOfToday();
+  const live = A.orders.filter(o => o.status !== 'cancelled');
+  const today = live.filter(o => o.createdAt >= t0);
+  const week = live.filter(o => o.createdAt >= t0 - 6 * DAY);
+  const act = A.orders.filter(needsAction);
+  const now = Date.now();
+  const overdue = A.orders.filter(o => o.payment === 'credit' && !o.paidAt && o.status !== 'cancelled' && o.dueDate < now);
+  const recv = A.clinics.reduce((a, c) => a + Number(c.used || 0), 0);
+  const pending = A.clinics.filter(c => c.status === 'pending');
+  return `<div class="page">
+    <div class="row between"><div class="sechead"><h1>لوحة التحكم</h1><p>${fdate(Date.now())}</p></div><button class="btn sec" data-act="refresh">تحديث البيانات</button></div>
+    <div class="tiles">
+      <div class="card tile"><span>طلبات اليوم</span><b class="num">${n(today.length)}</b><small>${money(today.reduce((a, o) => a + o.total, 0))}</small></div>
+      <div class="card tile"><span>آخر ٧ أيام</span><b class="num">${money(week.reduce((a, o) => a + o.total, 0))}</b><small>${n(week.length)} طلبًا</small></div>
+      <div class="card tile ${act.length ? 'warning' : ''}"><span>طلبات تحتاج متابعة</span><b class="num">${n(act.length)}</b><small>جديدة أو في انتظار الدفع</small></div>
+      <div class="card tile"><span>إجمالي الآجل لدى العيادات</span><b class="num">${money(recv)}</b></div>
+      <div class="card tile ${overdue.length ? 'danger' : ''}"><span>فواتير متأخرة</span><b class="num">${money(overdue.reduce((a, o) => a + o.total, 0))}</b><small>${n(overdue.length)} فاتورة</small></div>
+    </div>
+    ${pending.length ? `<div class="alert warning">${ICON.alert}<span>${n(pending.length)} ${pending.length === 1 ? 'عيادة تنتظر' : 'عيادات تنتظر'} المراجعة والاعتماد. <a href="#clinics">راجعها الآن</a></span></div>` : ''}
+    ${!A.products.length ? `<div class="alert info">${ICON.alert}<span>لا توجد منتجات بعد. أضف كتالوج المنتجات بضغطة من صفحة <a href="#products">المنتجات</a>.</span></div>` : ''}
+    <section class="panel"><div class="ph"><h2>تحتاج متابعة</h2><a href="#orders" data-act="filter-action">كل الطلبات</a></div>${ordersTable(act.slice(0, 12), 'لا توجد طلبات تحتاج متابعة.')}</section>
+    ${overdue.length ? `<section class="panel"><div class="ph"><h2>فواتير آجل متأخرة</h2></div>${ordersTable(overdue, '')}</section>` : ''}
+    <section class="panel"><div class="ph"><h2>أحدث الطلبات</h2></div>${ordersTable(A.orders.slice(0, 10), 'لا توجد طلبات بعد.')}</section>
+  </div>`;
+};
+
+function ordersTable(list, empty) {
+  if (!list.length) return `<p class="pad muted">${empty}</p>`;
+  const now = Date.now();
+  return `<div class="tblwrap"><table>
+    <thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>القسم</th><th>الدفع</th><th class="n">الإجمالي</th><th>الحالة</th></tr></thead>
+    <tbody>${list.map(o => `<tr class="click" data-act="order" data-id="${esc(o.id)}" tabindex="0">
+      <td class="ltr" style="text-align:right">${esc(o.orderNo)}</td>
+      <td class="num">${ftime(o.createdAt)}</td>
+      <td>${esc(o.section === 'clinic' ? clinicName(o.clinicId) || o.customerName : o.customerName)}<div class="muted small">${o.section === 'student' ? esc(o.university) : esc(o.customerName)}</div></td>
+      <td><span class="tag ${o.section === 'student' ? '' : 'solid'}">${o.section === 'student' ? 'طلبة' : 'عيادات'}</span></td>
+      <td>${PAY[o.payment]}${o.payment === 'credit' && o.status !== 'cancelled' ? `<div class="small ${o.paidAt ? 'muted' : o.dueDate < now ? 'err' : 'muted'}">${o.paidAt ? 'مسددة' : (o.dueDate < now ? 'متأخرة · ' : 'تستحق ') + fdate(o.dueDate)}</div>` : ''}</td>
+      <td class="n num">${money(o.total)}</td>
+      <td>${statusTag(o.status)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ============================================================ الطلبات
+V.orders = () => {
+  const f = A.f;
+  return `<div class="page">
+    <div class="row between"><div class="sechead"><h1>الطلبات</h1><p>اضغط على أي طلب لعرض تفاصيله وتغيير حالته.</p></div>
+      <div class="row"><button class="btn sec" data-act="refresh">تحديث</button><button class="btn sec" data-act="csv">تصدير Excel (CSV)</button></div></div>
+    <div class="filters">
+      <label class="grow" for="f-q">بحث<input id="f-q" type="search" placeholder="رقم الطلب أو الاسم أو الموبايل" value="${esc(f.q)}"></label>
+      <label for="f-sec">القسم<select id="f-sec"><option value="">الكل</option><option value="student" ${f.sec === 'student' ? 'selected' : ''}>الطلبة</option><option value="clinic" ${f.sec === 'clinic' ? 'selected' : ''}>العيادات</option></select></label>
+      <label for="f-status">الحالة<select id="f-status"><option value="">الكل</option><option value="action" ${f.status === 'action' ? 'selected' : ''}>تحتاج متابعة</option><option value="unpaid" ${f.status === 'unpaid' ? 'selected' : ''}>آجل غير مسدد</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v.t}</option>`).join('')}</select></label>
+      ${f.clinic ? `<span class="tag solid">${esc(clinicName(f.clinic))} <button class="btn sm sec" data-act="clear-clinic" aria-label="إزالة فلتر العيادة">×</button></span>` : ''}
+    </div>
+    <section class="panel" id="orders-list">${ordersTable(filtered(), 'لا توجد طلبات بهذه الفلاتر.')}</section>
+  </div>`;
+};
+function filtered() {
+  const f = A.f, q = latin(f.q).toUpperCase(), qa = f.q.trim();
+  return A.orders.filter(o =>
+    (!f.sec || o.section === f.sec) &&
+    (!f.clinic || o.clinicId === f.clinic) &&
+    (!f.status || (f.status === 'action' ? needsAction(o) : f.status === 'unpaid' ? (o.payment === 'credit' && !o.paidAt && o.status !== 'cancelled') : o.status === f.status)) &&
+    (!qa || o.orderNo.includes(q) || o.phone.includes(latin(f.q)) || o.customerName.includes(qa) || clinicName(o.clinicId).includes(qa))
+  );
+}
+function refreshOrdersList() { const box = $('#orders-list'); if (box) box.innerHTML = ordersTable(filtered(), 'لا توجد طلبات بهذه الفلاتر.'); }
+
+function exportCsv() {
+  const rows = [['رقم الطلب', 'التاريخ', 'القسم', 'العميل', 'العيادة', 'الموبايل', 'الجامعة', 'السنة', 'الاستلام', 'العنوان', 'الدفع', 'الحالة', 'الاستحقاق', 'تاريخ السداد', 'قبل الخصم', 'الخصم', 'التوصيل', 'الإجمالي', 'الأصناف', 'ملاحظات']];
+  filtered().forEach(o => rows.push([
+    o.orderNo, new Date(o.createdAt).toISOString().slice(0, 16).replace('T', ' '), o.section === 'student' ? 'طلبة' : 'عيادات',
+    o.customerName, clinicName(o.clinicId), o.phone, o.university, o.studyYear, o.delivery === 'home' ? 'توصيل' : o.delivery, o.address,
+    PAY[o.payment], STATUS[o.status]?.t || o.status, o.dueDate ? new Date(o.dueDate).toISOString().slice(0, 10) : '', o.paidAt ? new Date(o.paidAt).toISOString().slice(0, 10) : '',
+    o.subtotal, o.discount, o.deliveryFee, o.total, o.items.map(i => `${i.name} × ${i.qty}`).join(' | '), o.notes
+  ]));
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  downloadText(`medica-orders-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+}
+
+// تفاصيل الطلب
+function orderModal(id) {
+  const o = A.orders.find(x => x.id === id); if (!o) return;
+  const c = o.clinicId ? A.clinics.find(x => x.id === o.clinicId) : null;
+  const now = Date.now();
+  // مراجعة الإجمالي بالأسعار الحالية
+  const mp = A.products.map(p => markProduct(p, A.settings.markupPct, A.settings.clinicMarkupPct));
+  const pmap = Object.fromEntries(mp.map(p => [p.id, p]));
+  const wmap = Object.fromEntries(mp.filter(p => p.wholesale).map(p => [p.id, p.wholesale]));
+  const chk = quote({ section: o.section, items: o.items.map(i => [i.productId, i.qty]), products: pmap, wholesale: wmap, s: A.settings, payment: o.payment, delivery: o.delivery });
+  const missing = o.items.filter(i => !chk.lines.find(l => l.productId === i.productId));
+  const diff = o.total - chk.total;
+  const priceAlert = missing.length
+    ? `<div class="alert warning">${ICON.alert}<span>بعض الأصناف لم تعد موجودة بنفس البيانات (${missing.map(i => esc(i.name)).join('، ')})، فلا يمكن مراجعة الإجمالي آليًا.</span></div>`
+    : Math.abs(diff) >= 1
+      ? `<div class="alert ${diff < 0 ? 'danger' : 'warning'}">${ICON.alert}<span>الإجمالي المسجل ${money(o.total)} يختلف عن الأسعار الحالية (${money(chk.total)}) بفرق ${money(Math.abs(diff))}. قد تكون الأسعار تغيّرت بعد الطلب، راجعه قبل التأكيد.</span></div>`
+      : `<div class="alert info">${ICON.check}<span>الإجمالي مطابق للأسعار الحالية.</span></div>`;
+  const wa = waLink(o.phone, `مرحبًا ${o.customerName}، بخصوص طلبك ${o.orderNo} من ميديكا`);
+  openModal(`<div class="stack" style="gap:16px">
+    <div class="mhead"><div class="stack" style="gap:6px"><div class="row"><span class="code">${esc(o.orderNo)}</span>${statusTag(o.status)}<span class="tag ${o.section === 'student' ? '' : 'solid'}">${o.section === 'student' ? 'طلبة' : 'عيادات'}</span></div>
+      <span class="muted">${ftime(o.createdAt)}</span></div>
+      <div class="row noprint"><button class="btn sec sm" data-act="print">طباعة</button><button class="btn sec sm" data-act="mclose">إغلاق</button></div></div>
+    <div class="cols2">
+      <dl class="kv">
+        <dt>العميل</dt><dd>${esc(o.customerName)}</dd>
+        ${c ? `<dt>العيادة</dt><dd>${esc(c.clinicName)}</dd>` : ''}
+        <dt>الموبايل</dt><dd><span class="ltr">${esc(o.phone)}</span> ${wa ? `<a class="noprint" href="${wa}" target="_blank" rel="noopener">واتساب</a>` : ''}</dd>
+        ${o.section === 'student' ? `<dt>الجامعة</dt><dd>${esc(o.university)} · السنة ${esc(o.studyYear)}</dd>` : ''}
+        <dt>الاستلام</dt><dd>${o.delivery === 'home' ? 'توصيل للعنوان' : esc(o.delivery)}</dd>
+        ${o.address ? `<dt>العنوان</dt><dd>${esc(o.address)}</dd>` : ''}
+        ${o.notes ? `<dt>ملاحظات العميل</dt><dd>${esc(o.notes)}</dd>` : ''}
+      </dl>
+      <dl class="kv">
+        <dt>الدفع</dt><dd>${PAY[o.payment]}</dd>
+        ${o.payment === 'credit' ? `<dt>الاستحقاق</dt><dd>${fdate(o.dueDate)} ${o.paidAt ? '<span class="tag">مسددة ' + fdate(o.paidAt) + '</span>' : o.status === 'cancelled' ? '' : o.dueDate < now ? `<span class="tag danger">متأخرة ${days(Math.floor((now - o.dueDate) / DAY))}</span>` : '<span class="tag warning">غير مسددة</span>'}</dd>` : ''}
+        ${o.payment === 'instapay' ? `<dt>الإيصال</dt><dd>${o.hasReceipt ? '<button class="btn sec sm noprint" data-act="receipt" data-id="' + esc(o.id) + '">عرض الإيصال</button>' : 'لم يُرفع بعد'}</dd>` : ''}
+      </dl>
+    </div>
+    <div id="rcpt" class="receipt"></div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>الصنف</th><th>الوحدة</th><th class="n">السعر</th><th class="n">الكمية</th><th class="n">الخصم</th><th class="n">الإجمالي</th></tr></thead>
+      <tbody>${o.items.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n num">${money(i.price)}</td><td class="n num">${n(i.qty)}</td><td class="n num">${i.pct ? pc(i.pct) : '—'}</td><td class="n num">${money(i.line)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="sum">
+      <div class="sumrow"><span>قبل الخصم</span><span class="num">${money(o.subtotal)}</span></div>
+      ${o.discount ? `<div class="sumrow disc"><span>الخصم</span><span class="num">− ${money(o.discount)}</span></div>` : ''}
+      <div class="sumrow"><span>التوصيل</span><span class="num">${o.deliveryFee ? money(o.deliveryFee) : 'مجاني'}</span></div>
+      <div class="sumrow total"><span>الإجمالي</span><span class="num">${money(o.total)}</span></div>
+    </div>
+    <div class="noprint">${priceAlert}</div>
+    <div class="cols2 noprint">
+      <fieldset><legend>حالة الطلب</legend>
+        <select id="o-status" aria-label="حالة الطلب">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v.t}</option>`).join('')}</select>
+        <button class="btn self" data-act="save-status" data-id="${esc(o.id)}">حفظ الحالة</button>
+        ${o.payment === 'credit' && o.status !== 'cancelled' ? `<button class="btn ${o.paidAt ? 'sec' : ''} self" data-act="toggle-paid" data-id="${esc(o.id)}">${o.paidAt ? 'إلغاء تسجيل السداد' : 'تسجيل سداد الفاتورة'}</button>` : ''}
+      </fieldset>
+      <fieldset><legend>ملاحظات داخلية</legend>
+        <textarea id="o-notes" aria-label="ملاحظات داخلية">${esc(o.adminNotes)}</textarea>
+        <button class="btn sec self" data-act="save-notes" data-id="${esc(o.id)}">حفظ الملاحظات</button>
+      </fieldset>
+    </div>
+  </div>`, true);
+}
+
+// ============================================================ المنتجات
+V.products = () => `<div class="page">
+  <div class="row between"><div class="sechead"><h1>المنتجات</h1><p>${n(A.products.length)} منتجًا · السعر الفارغ للطلبة يعني أن المنتج للعيادات فقط.</p></div>
+    <div class="row">${!A.products.length ? `<button class="btn sec" data-act="seed">إضافة كتالوج المنتجات (${n(SAMPLE_PRODUCTS.length)} صنفًا)</button>` : ''}<button class="btn" data-act="product">منتج جديد</button></div></div>
+  <div class="filters"><label class="grow" for="p-q">بحث<input id="p-q" type="search" placeholder="اسم المنتج أو القسم"></label></div>
+  <section class="panel" id="plist">${productsTable('')}</section>
+</div>`;
+function productsTable(q) {
+  const ql = q.toLowerCase(), list = A.products.filter(p => !q || (p.name + ' ' + p.category + ' ' + (p.description || '')).toLowerCase().includes(ql));
+  if (!list.length) return `<p class="pad muted">${A.products.length ? 'لا توجد نتائج.' : 'لا توجد منتجات بعد. أضف كتالوج المنتجات أو منتجًا جديدًا.'}</p>`;
+  return `<div class="tblwrap"><table>
+    <thead><tr><th></th><th>المنتج</th><th class="n">سعر البيع (طلبة)</th><th>عبوة الجملة</th><th class="n">سعر بيع العبوة</th><th>الحالة</th><th></th></tr></thead>
+    <tbody>${list.map(p => `<tr>
+      <td>${p.image ? `<img class="thumb" src="${esc(p.image)}" alt="">` : `<span class="thumb">${MARK}</span>`}</td>
+      <td><b>${esc(p.groupName || p.name)}</b>${p.variant ? ` <span class="tag neutral">${esc(p.variant)}</span>` : ''}<div class="muted small">${esc(p.category)} · ${esc(p.description)}</div></td>
+      <td class="n num">${p.retailPrice != null ? money(markPrice(p.retailPrice, A.settings.markupPct)) + ' / ' + esc(p.unit) + (A.settings.markupPct ? `<div class="muted small">الأساسي ${money(p.retailPrice)}</div>` : '') : '<span class="muted">للعيادات فقط</span>'}</td>
+      <td>${p.wholesale ? esc(p.wholesale.packLabel) : '<span class="muted">للطلبة فقط</span>'}</td>
+      <td class="n num">${p.wholesale ? money(markPrice(p.wholesale.packPrice, A.settings.clinicMarkupPct)) + (A.settings.clinicMarkupPct ? `<div class="muted small">الأساسي ${money(p.wholesale.packPrice)}</div>` : '') : '—'}</td>
+      <td>${p.active ? '<span class="tag">ظاهر</span>' : '<span class="tag neutral">مخفي</span>'}</td>
+      <td><button class="btn sec sm" data-act="product" data-id="${esc(p.id)}">تعديل</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function productModal(id) {
+  const p = id ? A.products.find(x => x.id === id) : { name: '', category: '', description: '', unit: 'قطعة', retailPrice: null, image: null, active: true, sort: A.products.length + 1, wholesale: null };
+  const cats = [...new Set(A.products.map(x => x.category))];
+  A.editImage = p.image || null;
+  openModal(`<form id="f-prod" data-id="${esc(id || '')}" novalidate>
+    <div class="mhead"><h2>${id ? 'تعديل منتج' : 'منتج جديد'}</h2><button type="button" class="btn sec sm" data-act="mclose">إغلاق</button></div>
+    <div class="fgrid">
+      <label for="p-name" class="full">اسم المنتج<input id="p-name" value="${esc(p.name)}"></label>
+      <label for="p-group">المنتج الرئيسي <span class="hint">(للأنواع فقط، مثل: Bond)</span><input id="p-group" value="${esc(p.groupName || '')}"></label>
+      <label for="p-variant">النوع <span class="hint">(مثل: Gluma)</span><input id="p-variant" value="${esc(p.variant || '')}"></label>
+      <label for="p-cat">القسم<input id="p-cat" list="cats" value="${esc(p.category)}"><datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+      <label for="p-unit">وحدة البيع بالقطعة<input id="p-unit" value="${esc(p.unit)}" placeholder="قطعة، سرنجة، علبة"></label>
+      <label for="p-desc" class="full">الوصف المختصر<input id="p-desc" value="${esc(p.description)}" placeholder="الحجم، الدرجة، المقاس"></label>
+      <label for="p-retail">سعر القطعة للطلبة <span class="hint">(السعر الأساسي قبل نسبة الزيادة، واتركه فارغًا لو للعيادات فقط)</span><input id="p-retail" type="number" min="0" step="1" value="${p.retailPrice ?? ''}"></label>
+      <label for="p-sort">الترتيب في القائمة<input id="p-sort" type="number" step="1" value="${Number(p.sort ?? 0)}"></label>
+    </div>
+    <fieldset><legend>البيع بالجملة للعيادات</legend>
+      <label class="check"><input type="checkbox" id="p-w" ${p.wholesale ? 'checked' : ''}> متاح للعيادات بالجملة</label>
+      <div class="fgrid" id="p-wbox" ${p.wholesale ? '' : 'hidden'}>
+        <label for="p-wl" class="full">وصف العبوة<input id="p-wl" value="${esc(p.wholesale?.packLabel || '')}" placeholder="كرتونة ١٠ سرنجات"></label>
+        <label for="p-wq">عدد الوحدات في العبوة<input id="p-wq" type="number" min="1" step="1" value="${p.wholesale?.packQty ?? 1}"></label>
+        <label for="p-wp">سعر العبوة <span class="hint">(قبل نسبة الزيادة)</span><input id="p-wp" type="number" min="0" step="1" value="${p.wholesale?.packPrice ?? ''}"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>الصورة</legend>
+      <div class="imgprev" id="p-imgprev">${p.image ? `<img src="${esc(p.image)}" alt=""><button type="button" class="btn danger sm" data-act="rm-img">إزالة الصورة</button>` : '<span class="muted small">بدون صورة: يظهر شعار ميديكا مكانها.</span>'}</div>
+      <label for="p-img">ارفع صورة <span class="hint">(تُضغط تلقائيًا إلى حجم صغير)</span><input id="p-img" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label for="p-imgurl">أو رابط صورة <span class="hint">(مثل صورة مرفوعة في مجلد products على GitHub، وهو الأخف على قاعدة البيانات)</span><input id="p-imgurl" class="ltr" style="text-align:right" placeholder="products/composite.jpg" value="${p.image && !String(p.image).startsWith('data:') ? esc(p.image) : ''}"></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="p-active" ${p.active ? 'checked' : ''}> ظاهر في المتجر</label>
+    <p class="err" id="p-err" role="alert"></p>
+    <div class="mact"><button class="btn" id="p-save">حفظ المنتج</button>${id ? `<button type="button" class="btn danger" data-act="del-product" data-id="${esc(id)}">حذف المنتج</button>` : ''}</div>
+  </form>`);
+}
+
+// ============================================================ العيادات
+V.clinics = () => {
+  const tabs = [['pending', 'تحت المراجعة'], ['approved', 'المعتمدة'], ['other', 'موقوفة أو مرفوضة'], ['all', 'الكل']];
+  const list = A.clinics.filter(c => A.clinicTab === 'all' || (A.clinicTab === 'other' ? ['rejected', 'suspended'].includes(c.status) : c.status === A.clinicTab));
+  const s = A.settings;
+  return `<div class="page">
+    <div class="row between"><div class="sechead"><h1>العيادات</h1><p>اعتمد العيادات الجديدة وحدد حد الائتمان ومدة الأجل لكل عيادة.</p></div><button class="btn sec" data-act="refresh">تحديث</button></div>
+    <div class="tabs2">${tabs.map(([k, t]) => `<button class="btn sm ${A.clinicTab === k ? '' : 'sec'}" data-act="ctab" data-tab="${k}">${t} <span class="num">(${n(k === 'all' ? A.clinics.length : A.clinics.filter(c => k === 'other' ? ['rejected', 'suspended'].includes(c.status) : c.status === k).length)})</span></button>`).join('')}</div>
+    <section class="panel">${list.length ? `<div class="tblwrap"><table>
+      <thead><tr><th>العيادة</th><th>التواصل</th><th>القيد</th><th>الحالة</th><th class="n">الحد</th><th class="n">المستخدم</th><th>التأخير</th><th></th></tr></thead>
+      <tbody>${list.map(c => {
+        const st = creditState(c, s), cs = CLINIC_STATUS[c.status] || CLINIC_STATUS.pending;
+        return `<tr>
+          <td><b>${esc(c.clinicName)}</b><div class="muted small">${esc(c.doctorName)} · ${esc(c.governorate)}</div></td>
+          <td><span class="ltr">${esc(c.phone)}</span><div class="muted small ltr" style="text-align:right">${esc(c.email)}</div></td>
+          <td class="ltr" style="text-align:right">${esc(c.syndicateNo)}</td>
+          <td><span class="tag ${cs.c}">${cs.t}</span></td>
+          <td class="n num">${money(st.limit)}<div class="muted small">${c.termsDays ? 'آجل ' + days(c.termsDays) : '—'}</div></td>
+          <td class="n num">${money(st.used)}<div class="meter" style="margin-top:4px"><i class="${st.usedPct > 85 ? 'danger' : st.usedPct > 65 ? 'warning' : ''}" style="width:${st.usedPct}%"></i></div></td>
+          <td>${st.paused ? `<span class="tag danger">متوقف · ${days(st.lateDays)}</span>` : st.lateDays ? `<span class="tag warning">${days(st.lateDays)}</span>` : '<span class="muted">—</span>'}</td>
+          <td><button class="btn ${c.status === 'pending' ? '' : 'sec'} sm" data-act="clinic" data-id="${esc(c.id)}">${c.status === 'pending' ? 'مراجعة' : 'تعديل'}</button></td></tr>`;
+      }).join('')}</tbody></table></div>` : '<p class="pad muted">لا توجد عيادات في هذا القسم.</p>'}</section>
+  </div>`;
+};
+function clinicModal(id) {
+  const c = A.clinics.find(x => x.id === id); if (!c) return;
+  const st = creditState(c, A.settings);
+  const wa = waLink(c.phone, `مرحبًا ${c.doctorName}، معك ميديكا للمستلزمات الطبية بخصوص حساب ${c.clinicName}`);
+  openModal(`<form id="f-clinic" data-id="${esc(id)}" novalidate>
+    <div class="mhead"><div><h2>${esc(c.clinicName)}</h2><p class="muted">سُجلت ${fdate(c.createdAt)}</p></div><button type="button" class="btn sec sm" data-act="mclose">إغلاق</button></div>
+    <dl class="kv">
+      <dt>الطبيب المسؤول</dt><dd>${esc(c.doctorName)}</dd>
+      <dt>رقم القيد بالنقابة</dt><dd class="ltr" style="text-align:right">${esc(c.syndicateNo)}</dd>
+      <dt>الموبايل</dt><dd><span class="ltr">${esc(c.phone)}</span> ${wa ? `<a href="${wa}" target="_blank" rel="noopener">واتساب</a>` : ''}</dd>
+      <dt>البريد</dt><dd class="ltr" style="text-align:right">${esc(c.email)}</dd>
+      <dt>العنوان</dt><dd>${esc(c.address)}${c.governorate ? '، ' + esc(c.governorate) : ''}</dd>
+      ${c.taxNo ? `<dt>السجل / البطاقة الضريبية</dt><dd>${esc(c.taxNo)}</dd>` : ''}
+      <dt>صورة الترخيص</dt><dd>${c.hasLicense ? `<button type="button" class="btn sec sm" data-act="license" data-id="${esc(id)}">عرض الصورة</button>` : 'لم تُرفع'}</dd>
+      <dt>الرصيد المستخدم</dt><dd>${money(st.used)}${st.lateDays ? ` · <span class="tag ${st.paused ? 'danger' : 'warning'}">أقدم تأخير ${days(st.lateDays)}</span>` : ''}</dd>
+    </dl>
+    <div id="lic" class="receipt"></div>
+    <div class="fgrid">
+      <label for="c-status">حالة الحساب<select id="c-status">${Object.entries(CLINIC_STATUS).map(([k, v]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${v.t}</option>`).join('')}</select></label>
+      <label for="c-limit">حد الائتمان بالجنيه<input id="c-limit" type="number" min="0" step="1000" value="${c.creditLimit || (c.status === 'pending' ? 30000 : 0)}"></label>
+      <label for="c-terms">مدة الأجل بالأيام <span class="hint">(٠ = بدون آجل)</span><input id="c-terms" type="number" min="0" max="180" step="1" value="${c.termsDays || (c.status === 'pending' ? A.settings.defaultTermsDays : 0)}"></label>
+    </div>
+    <p class="err" id="c-err" role="alert"></p>
+    <div class="mact">
+      <button class="btn" id="c-save">${c.status === 'pending' ? 'حفظ' : 'حفظ التعديلات'}</button>
+      ${c.status === 'pending' ? `<button type="button" class="btn sec" data-act="approve" data-id="${esc(id)}">اعتماد مباشرة</button>` : ''}
+      <button type="button" class="btn ghost" data-act="clinic-orders" data-id="${esc(id)}">طلبات العيادة</button>
+      <button type="button" class="btn ghost" data-act="recompute" data-id="${esc(id)}">إعادة حساب الرصيد</button>
+    </div>
+  </form>`, true);
+}
+
+// ============================================================ الإعدادات
+V.settings = () => {
+  const s = A.settings;
+  const num = (id, label, v, hint = '') => `<label for="${id}">${label}${hint ? ` <span class="hint">(${hint})</span>` : ''}<input id="${id}" type="number" min="0" step="1" value="${v}"></label>`;
+  const txt = (id, label, v, ph = '', ltr = false) => `<label for="${id}">${label}<input id="${id}" value="${esc(v)}" placeholder="${ph}" ${ltr ? 'class="ltr" style="text-align:right"' : ''}></label>`;
+  return `<div class="page">
+    <div class="sechead"><h1>الإعدادات</h1><p>تظهر هذه البيانات للعملاء في المتجر وتُستخدم في حساب الطلبات.</p></div>
+    <form id="f-settings" class="stack" style="gap:20px" novalidate>
+      <section class="panel"><div class="ph"><h2>التواصل والدفع</h2></div><div class="pad fgrid">
+        ${txt('s-wa', 'رقم واتساب', s.whatsapp, '01xxxxxxxxx', true)}
+        ${txt('s-phone', 'رقم التليفون', s.phone, '', true)}
+        ${txt('s-insta', 'عنوان InstaPay', s.instapay, 'name@instapay', true)}
+        ${txt('s-wallet', 'رقم المحفظة', s.wallet, '01xxxxxxxxx', true)}
+        ${txt('s-addr', 'المدينة أو العنوان المختصر', s.address)}
+      </div></section>
+      <section class="panel"><div class="ph"><h2>الأسعار</h2></div><div class="pad fgrid">
+        ${num('s-markup', 'نسبة الزيادة على أسعار الطلبة ٪', s.markupPct ?? 0, 'اكتب ٠ لإلغائها')}
+        ${num('s-cmarkup', 'نسبة الزيادة على أسعار العيادات ٪', s.clinicMarkupPct ?? 0, 'قبل خصومات الكمية والكاش، واكتب ٠ لإلغائها')}
+        <p class="muted small full">السعر المكتوب في كل منتج هو السعر الأساسي. التقريب لأقرب جنيه تحت ١٠٠ جنيه، ولأقرب ٥ جنيه من ١٠٠ فأكثر.</p>
+      </div></section>
+      <section class="panel"><div class="ph"><h2>الطلبة</h2></div><div class="pad fgrid">
+        ${num('s-sfee', 'رسوم التوصيل للطلبة بالجنيه', s.studentDeliveryFee)}
+        <label for="s-pick" class="full">نقاط الاستلام المجانية <span class="hint">(نقطة في كل سطر)</span><textarea id="s-pick">${esc(s.pickupPoints.join('\n'))}</textarea></label>
+      </div></section>
+      <section class="panel"><div class="ph"><h2>العيادات والآجل</h2></div><div class="pad fgrid">
+        ${num('s-min', 'الحد الأدنى لطلب الجملة', s.minWholesale)}
+        ${num('s-cfee', 'رسوم التوصيل للعيادات', s.clinicDeliveryFee)}
+        ${num('s-free', 'توصيل مجاني للعيادات فوق', s.clinicFreeDeliveryOver)}
+        ${num('s-cod', 'خصم الكاش للعيادات ٪', s.codDiscountPct)}
+        ${num('s-t1q', 'خصم الكمية الأول: من عدد عبوات', s.tier1Qty)}
+        ${num('s-t1p', 'نسبة الخصم الأول ٪', s.tier1Pct)}
+        ${num('s-t2q', 'خصم الكمية الثاني: من عدد عبوات', s.tier2Qty)}
+        ${num('s-t2p', 'نسبة الخصم الثاني ٪', s.tier2Pct)}
+        ${num('s-pause', 'إيقاف الآجل بعد تأخير (أيام)', s.pauseAfterDays)}
+        ${num('s-terms', 'مدة الأجل الافتراضية للعيادات الجديدة (أيام)', s.defaultTermsDays)}
+      </div></section>
+      <p class="err" id="s-err" role="alert"></p>
+      <div class="row"><button class="btn" id="s-save">حفظ الإعدادات</button></div>
+    </form>
+    <section class="panel"><div class="ph"><h2>أدوات البيانات</h2></div><div class="pad row">
+      <button class="btn sec" data-act="seed">إضافة كتالوج المنتجات (${n(SAMPLE_PRODUCTS.length)} صنفًا)</button>
+      <button class="btn sec" data-act="csv-all">تصدير كل الطلبات (CSV)</button>
+      ${!isLive ? '<button class="btn danger" data-act="reset-demo">إعادة ضبط البيانات التجريبية</button>' : ''}
+    </div></section>
+  </div>`;
+};
+
+// ============================================================ الأحداث
+async function act(btn, label, fn) {
+  const old = btn?.textContent;
+  busy(btn, true, label);
+  try { await fn(); return true; }
+  catch (e) { console.error(e); toast(errMsg(e), 'error'); return false; }
+  finally { if (btn && document.body.contains(btn)) busy(btn, false, old); }
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'mclose') return closeModal();
+  if (a === 'logout') { await A.api.signOut(); location.hash = ''; return loginScreen(); }
+  if (a === 'refresh') return act(b, 'جارٍ التحديث…', async () => { await reload(); render(); toast('تم تحديث البيانات.'); });
+  if (a === 'order') return orderModal(id);
+  if (a === 'filter-action') { A.f = { sec: '', status: 'action', q: '', clinic: '' }; return; }
+  if (a === 'clear-clinic') { A.f.clinic = ''; return render(); }
+  if (a === 'csv') return exportCsv();
+  if (a === 'csv-all') { const f = A.f; A.f = { sec: '', status: '', q: '', clinic: '' }; exportCsv(); A.f = f; return; }
+  if (a === 'print') return window.print();
+  if (a === 'receipt') {
+    return act(b, 'جارٍ التحميل…', async () => {
+      const d = await A.api.getReceipt(id);
+      $('#rcpt').innerHTML = d ? `<img src="${d}" alt="إيصال التحويل للطلب ${esc(id)}">` : '<p class="muted">لا توجد صورة محفوظة لهذا الإيصال.</p>';
+    });
+  }
+  if (a === 'license') {
+    return act(b, 'جارٍ التحميل…', async () => {
+      const d = await A.api.getLicense(id);
+      $('#lic').innerHTML = d ? `<img src="${d}" alt="صورة ترخيص العيادة">` : '<p class="muted">لا توجد صورة محفوظة.</p>';
+    });
+  }
+  if (a === 'save-status') {
+    const o = A.orders.find(x => x.id === id), st = $('#o-status').value;
+    if (st === o.status) return toast('لم تتغير الحالة.');
+    return act(b, 'جارٍ الحفظ…', async () => {
+      await A.api.setOrderStatus(o, st); await reload(['orders', 'clinics']); render(); orderModal(id); toast('تم تحديث حالة الطلب.');
+    });
+  }
+  if (a === 'toggle-paid') {
+    const o = A.orders.find(x => x.id === id);
+    return act(b, 'جارٍ الحفظ…', async () => {
+      await A.api.setCreditPaid(o, !o.paidAt); await reload(['orders', 'clinics']); render(); orderModal(id);
+      toast(o.paidAt ? 'تم إلغاء تسجيل السداد.' : 'تم تسجيل سداد الفاتورة وتحديث رصيد العيادة.');
+    });
+  }
+  if (a === 'save-notes') {
+    return act(b, 'جارٍ الحفظ…', async () => { await A.api.saveAdminNotes(id, $('#o-notes').value.slice(0, 1000)); const o = A.orders.find(x => x.id === id); o.adminNotes = $('#o-notes').value; toast('تم حفظ الملاحظات.'); });
+  }
+  if (a === 'product') return productModal(id);
+  if (a === 'rm-img') { A.editImage = null; $('#p-imgurl').value = ''; $('#p-imgprev').innerHTML = '<span class="muted small">بدون صورة.</span>'; return; }
+  if (a === 'del-product') {
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'اضغط مرة أخرى لتأكيد الحذف'; return; }
+    return act(b, 'جارٍ الحذف…', async () => { await A.api.deleteProduct(id); await reload(['products']); closeModal(); render(); toast('تم حذف المنتج.'); });
+  }
+  if (a === 'seed') {
+    return act(b, 'جارٍ الإضافة…', async () => { await A.api.seedSamples(); await reload(['products']); render(); toast('تمت إضافة كتالوج المنتجات. عدّل الأسعار من صفحة المنتجات.'); });
+  }
+  if (a === 'ctab') { A.clinicTab = b.dataset.tab; return render(); }
+  if (a === 'clinic') return clinicModal(id);
+  if (a === 'clinic-orders') { A.f = { sec: '', status: '', q: '', clinic: id }; closeModal(); location.hash = '#orders'; if (A.view === 'orders') render(); return; }
+  if (a === 'recompute') {
+    return act(b, 'جارٍ الحساب…', async () => { await A.api.recomputeClinic(id); await reload(['clinics']); render(); clinicModal(id); toast('تمت إعادة حساب الرصيد من الطلبات.'); });
+  }
+  if (a === 'approve') { $('#c-status').value = 'approved'; return $('#f-clinic').requestSubmit(); }
+  if (a === 'reset-demo') {
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'اضغط مرة أخرى للتأكيد'; return; }
+    A.api.resetDemo(); location.hash = ''; location.reload();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('tr.click')) orderModal(e.target.dataset.id);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'f-q') { A.f.q = e.target.value; refreshOrdersList(); }
+  if (e.target.id === 'p-q') { $('#plist').innerHTML = productsTable(e.target.value.trim()); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'f-sec') { A.f.sec = t.value; refreshOrdersList(); }
+  if (t.id === 'f-status') { A.f.status = t.value; refreshOrdersList(); }
+  if (t.id === 'p-w') $('#p-wbox').hidden = !t.checked;
+  if (t.id === 'p-img' && t.files[0]) {
+    try {
+      A.editImage = await compressImage(t.files[0], 560, 90000); $('#p-imgurl').value = '';
+      $('#p-imgprev').innerHTML = `<img src="${A.editImage}" alt=""><button type="button" class="btn danger sm" data-act="rm-img">إزالة الصورة</button>`;
+    } catch (x) { toast(errMsg(x), 'error'); t.value = ''; }
+  }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'f-login') {
+    const err = $('#l-err'), btn = $('#l-btn'); err.textContent = '';
+    const email = $('#l-email').value.trim(), pw = $('#l-pw').value;
+    if (!okEmail(email) || !pw) return err.textContent = 'اكتب البريد الإلكتروني وكلمة المرور.';
+    busy(btn, true, 'جارٍ الدخول…');
+    try {
+      await A.api.signIn(email, pw);
+      A.user = A.api.user();
+      if (!(await A.api.isAdmin())) { const uid = A.user?.uid || ''; await A.api.signOut(); return loginScreen('هذا الحساب ليس له صلاحية الإدارة. رقم الحساب: ' + uid); }
+      start();
+    } catch (x) {
+      if (String(x?.message || '').startsWith('admin-check')) {
+        await A.api.signOut().catch(() => {});
+        return loginScreen('تعذر التحقق من صلاحية الإدارة (' + x.message.replace('admin-check: ', '') + '). جرّب مرة أخرى بعد دقيقة.');
+      }
+      err.textContent = errMsg(x); busy(btn, false, 'دخول');
+    }
+  }
+  if (f.id === 'f-prod') {
+    const err = $('#p-err'); err.textContent = '';
+    const id = f.dataset.id || null;
+    const v = s => $(s).value.trim();
+    const retail = v('#p-retail') === '' ? null : Number(latin(v('#p-retail')));
+    const p = { name: v('#p-name'), category: v('#p-cat'), description: v('#p-desc'), unit: v('#p-unit') || 'قطعة', retailPrice: retail, image: A.editImage?.startsWith('data:') ? A.editImage : (v('#p-imgurl') || null), active: $('#p-active').checked, sort: Number(latin(v('#p-sort'))) || 0 };
+    let w = null;
+    if ($('#p-w').checked) w = { packLabel: v('#p-wl'), packQty: Math.max(1, Math.floor(Number(latin(v('#p-wq'))) || 1)), packPrice: Number(latin(v('#p-wp'))) };
+    const groupName = v('#p-group'), variant = v('#p-variant');
+    if (groupName && variant) { p.groupName = groupName; p.variant = variant; if (!p.name) p.name = `${groupName} - ${variant}`; }
+    if (p.name.length < 2) return err.textContent = 'اكتب اسم المنتج.';
+    if (!p.category) return err.textContent = 'اكتب القسم.';
+    if (retail != null && !(retail >= 0)) return err.textContent = 'سعر القطعة غير صحيح.';
+    if (w && (!w.packLabel || !(w.packPrice > 0))) return err.textContent = 'اكتب وصف عبوة الجملة وسعرها.';
+    if (retail == null && !w) return err.textContent = 'حدد سعرًا للطلبة أو فعّل البيع بالجملة.';
+    return act($('#p-save'), 'جارٍ الحفظ…', async () => { await A.api.saveProduct(id, p, w); await reload(['products']); closeModal(); render(); toast('تم حفظ المنتج.'); });
+  }
+  if (f.id === 'f-clinic') {
+    const id = f.dataset.id, err = $('#c-err'); err.textContent = '';
+    const status = $('#c-status').value, creditLimit = Number(latin($('#c-limit').value)) || 0, termsDays = Math.floor(Number(latin($('#c-terms').value)) || 0);
+    if (creditLimit < 0 || termsDays < 0 || termsDays > 180) return err.textContent = 'راجع حد الائتمان ومدة الأجل (من ٠ إلى ١٨٠ يومًا).';
+    return act($('#c-save'), 'جارٍ الحفظ…', async () => {
+      await A.api.updateClinic(id, { status, creditLimit, termsDays }); await reload(['clinics']); closeModal(); render();
+      toast(status === 'approved' ? 'تم حفظ الحساب. العيادة ترى أسعار الجملة الآن.' : 'تم حفظ التعديلات.');
+    });
+  }
+  if (f.id === 'f-settings') {
+    const g = id => Number(latin($(id).value)) || 0, t = id => $(id).value.trim();
+    const pick = $('#s-pick').value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (!pick.length) return $('#s-err').textContent = 'أضف نقطة استلام واحدة على الأقل.';
+    const s = {
+      whatsapp: latin(t('#s-wa')), phone: latin(t('#s-phone')), instapay: t('#s-insta'), wallet: latin(t('#s-wallet')), address: t('#s-addr'),
+      studentDeliveryFee: g('#s-sfee'), pickupPoints: pick,
+      minWholesale: g('#s-min'), clinicDeliveryFee: g('#s-cfee'), clinicFreeDeliveryOver: g('#s-free'), codDiscountPct: g('#s-cod'), markupPct: Math.min(500, g('#s-markup')), clinicMarkupPct: Math.min(500, g('#s-cmarkup')),
+      tier1Qty: Math.max(1, g('#s-t1q')), tier1Pct: g('#s-t1p'), tier2Qty: Math.max(1, g('#s-t2q')), tier2Pct: g('#s-t2p'),
+      pauseAfterDays: g('#s-pause'), defaultTermsDays: g('#s-terms')
+    };
+    if (s.tier2Qty <= s.tier1Qty) return $('#s-err').textContent = 'عدد عبوات الخصم الثاني لازم يكون أكبر من الأول.';
+    return act($('#s-save'), 'جارٍ الحفظ…', async () => { await A.api.saveSettings(s); await reload(['settings']); render(); toast('تم حفظ الإعدادات.'); });
+  }
+});
+
+</script>
+</body>
+</html>

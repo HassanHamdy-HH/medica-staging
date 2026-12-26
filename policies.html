@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>السياسات والشروط | ميديكا للمستلزمات الطبية</title>
+<meta name="description" content="سياسة الاستبدال والاسترجاع، وشروط الطلب والدفع، وسياسة الخصوصية لتطبيق ميديكا.">
+<meta name="theme-color" content="#0f3d36">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ميديكا — نظام الألوان والخطوط والأشكال (من دليل الهوية)
+   لا زوايا مدوّرة: الحواف مستقيمة أو مقصوصة 45° (أعلى يمين + أسفل يسار)
+   ============================================================ */
+:root {
+  --teal: #2e8c7d; --teal-strong: #1f6f63; --on-teal-strong: #ffffff; --teal-deep: #0f3d36; --teal-tint: #e4f2ee; --on-deep: #e4f2ee;
+  --silver: #c8c4c3; --surface: #ffffff; --surface-alt: #f3f2f0; --surface-raised: #ffffff;
+  --ink: #1b2624; --ink-muted: #5d6664; --line: #dcdad8;
+  --warning: #a35f00; --danger: #b3261e; --focus: var(--teal-strong);
+  --mark-mc: var(--teal); --mark-p: var(--teal-deep);
+  --cut-sm: 6px; --cut-md: 12px; --cut-lg: 24px;
+  --font-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Readex Pro", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--surface-alt); color: var(--ink); font: 16px/27px var(--font-body); min-height: 100vh; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+main { flex: 1; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; color: var(--ink); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.3; font-weight: 700; }
+h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.4; font-weight: 600; }
+h3 { font-size: 18px; line-height: 28px; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--teal-strong); }
+img { max-width: 100%; display: block; }
+.muted { color: var(--ink-muted); }
+.small { font-size: 14px; line-height: 22px; }
+.num { font-variant-numeric: tabular-nums; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.eyebrow { font: 600 13px/20px var(--font-display); letter-spacing: .12em; color: var(--teal-strong); direction: ltr; text-align: right; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* شريط الوضع التجريبي */
+.demo { background: var(--teal-deep); color: var(--on-deep); font-size: 14px; line-height: 22px; text-align: center; padding: 6px 16px; }
+.demo b { color: #fff; }
+
+/* اللوجو */
+.lockup { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); }
+.lockup .mk { height: 44px; }
+.mark { display: block; height: 100%; width: auto; }
+.lockup .slot { width: 2px; align-self: stretch; background: var(--teal); }
+.lockup .words { display: flex; flex-direction: column; }
+.lockup .ar { font: 700 22px/26px var(--font-display); }
+.lockup .en { font: 600 11px/14px var(--font-display); letter-spacing: .32em; color: var(--teal-strong); direction: ltr; text-align: right; }
+.lockup .sector { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-weight: 500; }
+.lockup.rev { --mark-mc: #fff; --mark-p: #fff; }
+.lockup.rev .ar { color: #fff; } .lockup.rev .en { color: var(--silver); } .lockup.rev .sector { color: var(--on-deep); } .lockup.rev .slot { background: var(--silver); }
+
+/* الهيدر */
+header.top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.hbar { max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; }
+nav.tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+nav.tabs a { padding: 6px 12px; color: var(--ink-muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; }
+nav.tabs a:hover { color: var(--ink); }
+nav.tabs a[aria-current="page"] { color: var(--teal-strong); border-bottom-color: var(--teal); font-weight: 600; }
+.spacer { flex: 1; }
+.hacts { display: flex; gap: 10px; align-items: center; }
+
+/* الأزرار */
+.btn { --cut: var(--cut-sm); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px/24px var(--font-display); padding: 9px 20px; border: 0; cursor: pointer; text-decoration: none; background: var(--teal-strong); color: var(--on-teal-strong);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.btn:hover { filter: brightness(1.1); }
+.btn.sec { background: var(--teal-tint); color: var(--teal-strong); }
+.btn.sec:hover { filter: none; background: color-mix(in srgb, var(--teal-tint) 78%, var(--teal) 22%); }
+.btn.ghost { background: transparent; color: var(--teal-strong); clip-path: none; box-shadow: inset 0 -2px 0 var(--teal); padding-inline: 0; }
+.btn.ghost:hover { filter: none; color: var(--ink); }
+.btn.danger { background: transparent; color: var(--danger); clip-path: none; box-shadow: inset 0 -2px 0 var(--danger); padding-inline: 0; }
+.btn.sm { padding: 5px 12px; font-size: 14px; }
+.btn.wide { width: 100%; }
+.btn:disabled, .btn[aria-busy="true"] { opacity: .5; cursor: not-allowed; filter: none; }
+.btn:focus-visible { clip-path: none; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.count { background: var(--on-teal-strong); color: var(--teal-strong); min-width: 24px; padding: 0 6px; text-align: center; font-size: 14px; line-height: 22px; }
+
+/* النماذج */
+input, select, textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 9px 12px; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--teal-strong); outline: none; box-shadow: 0 0 0 1px var(--teal-strong); }
+input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--teal-strong); box-shadow: none; }
+input[type=file] { padding: 7px; background: var(--surface-alt); }
+textarea { min-height: 80px; resize: vertical; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: 15px; }
+label .hint { font-weight: 400; font-size: 14px; color: var(--ink-muted); }
+.check { flex-direction: row; align-items: center; gap: 10px; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fgrid .full { grid-column: 1 / -1; }
+fieldset { border: 1px solid var(--line); padding: 10px 16px 16px; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+legend { font: 600 16px var(--font-display); padding: 0 6px; }
+.opt { flex-direction: row; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); cursor: pointer; font-weight: 500; }
+.opt input { margin-top: 6px; }
+.opt small { display: block; color: var(--ink-muted); font-weight: 400; font-size: 14px; line-height: 22px; }
+.opt:has(input:checked) { border-color: var(--teal-strong); background: var(--teal-tint); box-shadow: inset -3px 0 0 var(--teal); }
+.opt.dis { opacity: .6; cursor: not-allowed; }
+.opt .why { color: var(--danger); }
+.err { color: var(--danger); font-weight: 500; min-height: 1em; }
+.err:empty { display: none; }
+
+/* التاجات */
+.tag { --cut: var(--cut-sm); display: inline-flex; align-items: center; gap: 8px; font: 600 14px/22px var(--font-body); padding: 2px 12px; background: var(--teal-tint); color: var(--teal-strong); white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.tag::before { content: ""; width: 3px; height: 14px; background: currentColor; flex: none; }
+.tag.solid { background: var(--teal-strong); color: var(--on-teal-strong); }
+.tag.neutral { background: var(--surface-alt); color: var(--ink-muted); }
+.tag.warning { background: var(--surface-alt); color: var(--warning); }
+.tag.danger { background: var(--surface-alt); color: var(--danger); }
+.self { align-self: flex-start; }
+
+/* الكروت */
+.card { --cut: var(--cut-md); position: relative; background: var(--surface-raised); padding: 24px; display: flex; flex-direction: column; gap: 12px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.card.accent::after { content: ""; position: absolute; inset-block: 24px; inset-inline-start: 0; width: 3px; background: var(--teal); }
+.card.deep { background: var(--teal-deep); color: var(--on-deep); }
+.card.deep h1, .card.deep h2, .card.deep h3 { color: #fff; }
+.card.deep .muted { color: var(--on-deep); }
+.card.deep .tag { background: var(--teal); color: #fff; }
+.card.deep .btn.ghost { color: #fff; }
+.card.deep .btn.sec { background: rgba(255,255,255,.12); color: #fff; }
+
+/* الصفحات */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.page { max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+.page.narrow { max-width: 640px; }
+.sechead { display: flex; flex-direction: column; gap: 8px; }
+.sechead p { color: var(--ink-muted); max-width: 72ch; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.loading { padding: 64px 0; text-align: center; color: var(--ink-muted); }
+.empty { color: var(--ink-muted); padding: 32px 0; text-align: center; }
+.alert { padding: 12px 18px; background: var(--surface-raised); border-inline-start: 4px solid; font-weight: 500; display: flex; gap: 10px; align-items: flex-start; }
+.alert svg { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.alert.warning { color: var(--warning); } .alert.danger { color: var(--danger); } .alert.info { color: var(--teal-strong); }
+
+/* الجداول */
+.panel { background: var(--surface-raised); }
+.panel > .ph { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.panel > .ph h2 { font-size: 20px; }
+.panel .pad { padding: 16px 20px; }
+.tblwrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 24px; }
+th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--line); vertical-align: middle; }
+thead th { font-weight: 600; color: var(--ink-muted); font-size: 14px; background: var(--surface-alt); white-space: nowrap; }
+tbody th { font-weight: 600; white-space: nowrap; }
+tr:last-child td, tr:last-child th { border-bottom: 0; }
+td.n, th.n { text-align: left; }
+td.ltr, td.num, td.n { white-space: nowrap; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--surface-alt); }
+
+/* المؤشرات */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tile { gap: 2px; padding: 18px 22px; }
+.tile span { color: var(--ink-muted); font-size: 15px; }
+.tile b { font: 700 26px/36px var(--font-display); }
+.tile.warning b { color: var(--warning); } .tile.danger b { color: var(--danger); }
+.tile small { color: var(--ink-muted); font-size: 14px; }
+.meter { height: 8px; background: var(--line); overflow: hidden; }
+.card.deep .meter { background: rgba(255,255,255,.18); }
+.meter i { display: block; height: 100%; background: var(--teal); }
+.meter i.warning { background: var(--warning); } .meter i.danger { background: var(--danger); }
+
+/* الملخص */
+.sum { display: flex; flex-direction: column; gap: 6px; background: var(--surface-alt); padding: 14px 16px; }
+.sumrow { display: flex; justify-content: space-between; gap: 12px; }
+.sumrow.total { font: 700 20px/30px var(--font-display); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+.sumrow.disc { color: var(--teal-strong); }
+
+/* النوافذ */
+.mwrap { position: fixed; inset: 0; z-index: 50; background: rgba(15, 61, 54, .5); display: grid; place-items: center; padding: 16px; }
+.modal { --cut: var(--cut-lg); background: var(--surface); width: min(620px, 100%); max-height: calc(100% - 16px); overflow-y: auto; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.modal.wide { width: min(920px, 100%); }
+.modal form { display: flex; flex-direction: column; gap: 16px; }
+.mhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.mact { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.done { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 8px 0; }
+.done .big { width: 64px; height: 64px; border-radius: 50%; background: var(--teal-tint); color: var(--teal-strong); display: grid; place-items: center; }
+.done .big svg { width: 32px; height: 32px; }
+.code { font: 700 26px/36px var(--font-display); letter-spacing: .08em; direction: ltr; background: var(--teal-tint); color: var(--teal-strong); padding: 6px 18px; }
+
+/* الرسائل القصيرة */
+#toasts { position: fixed; bottom: 20px; left: 20px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100% - 40px)); }
+.toast { background: var(--teal-deep); color: #fff; padding: 12px 18px; font-weight: 500; border-inline-start: 4px solid var(--teal); }
+.toast.error { border-color: var(--danger); }
+
+/* الفوتر */
+footer.site { background: var(--teal-deep); color: var(--on-deep); }
+.foot { max-width: 1200px; margin: 0 auto; padding: 36px 24px; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
+.foot .info { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.foot a { color: #fff; }
+.foot .sig { font: 500 16px var(--font-display); color: #fff; }
+
+@media (max-width: 560px) {
+  .fgrid { grid-template-columns: 1fr; }
+  .hbar, .wrap, .page, .foot { padding-inline: 16px; }
+  .lockup .en, .lockup .sector { display: none; }
+  .modal { padding: 20px; }
+}
+@media print {
+  header.top, footer.site, .demo, .noprint, #toasts { display: none !important; }
+  body { background: #fff; }
+  .mwrap { position: static; background: none; padding: 0; }
+  .modal { clip-path: none; max-height: none; width: 100%; padding: 0; }
+}
+
+</style>
+<style>
+  body { background: var(--surface-alt); margin: 0; }
+  .pol { max-width: 760px; margin: 0 auto; padding: 20px 18px 56px; }
+  .pol header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 20px; border-bottom: 1px solid var(--line); }
+  .pol .back { font: 600 14px var(--font-display); color: var(--teal-strong); text-decoration: none; white-space: nowrap; }
+  .pol h1 { font: 700 26px/1.4 var(--font-display); margin: 28px 0 6px; color: var(--ink); }
+  .pol .upd { color: var(--ink-muted); font-size: 14px; margin: 0 0 18px; }
+  .pol nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .pol nav a { padding: 8px 14px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font: 600 14px var(--font-display);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+  .pol nav a:hover { border-color: var(--teal); color: var(--teal-strong); }
+  .pol section { background: #fff; border: 1px solid var(--line); padding: 20px 20px 8px; margin-top: 18px; scroll-margin-top: 16px;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+  .pol h2 { font: 700 20px/1.4 var(--font-display); margin: 0 0 12px; color: var(--teal-deep); }
+  .pol h3 { font: 600 16px/1.5 var(--font-display); margin: 18px 0 6px; color: var(--ink); }
+  .pol p, .pol li { font-size: 15.5px; line-height: 1.9; color: var(--ink); }
+  .pol ul { padding-inline-start: 20px; margin: 6px 0 14px; }
+  .pol li { margin-bottom: 4px; }
+  .pol .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 600; }
+  .pol .box { background: var(--teal-tint); padding: 12px 14px; margin: 10px 0 16px; }
+  .pol footer { margin-top: 28px; text-align: center; color: var(--ink-muted); font-size: 13.5px; line-height: 1.9; }
+  .pol footer a { color: var(--teal-strong); }
+</style>
+</head>
+<body>
+<main class="pol">
+  <header>
+    <a class="lockup" href="index.html" aria-label="ميديكا للمستلزمات الطبية"><span class="mk"><svg class="mark" viewBox="-14 6 828 1085" aria-hidden="true"><path style="fill:var(--mark-mc)" d="M222 242 L116 330 L100 394 L84 380 L66 380 A400 400 0 0 0 92 855 L92 522 L111 538 L130 504 L130 895 A400 400 0 0 0 222 958 Z"/><path style="fill:var(--mark-p)" fill-rule="evenodd" d="M400 20 L535 172 L535 680 L382 680 L382 1077 L265 1014 L265 172 Z M400 204 L418 222 L418 592 L382 592 L382 222 Z"/><path style="fill:var(--mark-mc)" d="M578 242 A400 400 0 0 1 800 594 L706 594 Q706 518 678 500 L678 767 Q718 742 722 684 L791 684 A400 400 0 0 1 578 958 Z"/></svg></span><span class="slot"></span><span class="words"><span class="ar">ميديكا</span><span class="en">MEDICA</span><span class="sector">للمستلزمات الطبية</span></span></a>
+    <a class="back" href="index.html">→ العودة للتطبيق</a>
+  </header>
+
+  <h1>السياسات والشروط</h1>
+  <p class="upd">آخر تحديث: ٢٦ ديسمبر ٢٠٢٦</p>
+  <nav aria-label="الأقسام">
+    <a href="#returns">الاستبدال والاسترجاع</a>
+    <a href="#terms">الطلب والدفع</a>
+    <a href="#privacy">الخصوصية</a>
+  </nav>
+
+  <section id="returns">
+    <h2>سياسة الاستبدال والاسترجاع</h2>
+    <h3>خلال ١٤ يومًا من الاستلام</h3>
+    <p>يحق لك استبدال المنتج أو إرجاعه واسترداد ثمنه خلال ١٤ يومًا من استلامه، دون ذكر سبب، بشرط أن يكون بحالته الأصلية وفي عبوته المغلقة كما استلمته، ومعه رقم الطلب.</p>
+
+    <h3>منتجات لا يمكن إرجاعها</h3>
+    <p>لأن طبيعة هذه المنتجات أو تغليفها لا تسمح بإعادتها لحالتها وقت البيع:</p>
+    <ul>
+      <li>المنتجات المعقمة أو ذات الاستخدام الواحد إذا فُتحت عبوتها، مثل الجوانتي والإبر وكاربولات البنج وأكياس التعقيم والماسكات.</li>
+      <li>المواد التي فُتحت أو استُخدم جزء منها، مثل الكومبوزيت والبوند ومواد الطبعات والأسمنت ومواد علاج العصب.</li>
+      <li>المنتج الذي تلف بسبب سوء الاستخدام أو التخزين بعد الاستلام.</li>
+    </ul>
+
+    <h3>منتج معيب أو مختلف عن طلبك</h3>
+    <p>إذا وصلك منتج به عيب، أو مختلف عن طلبك، أو منتهي الصلاحية، نستبدله أو نرد ثمنه خلال ٣٠ يومًا من الاستلام، حتى لو فُتحت عبوته، ونتحمل نحن تكلفة التوصيل.</p>
+    <p>الأجهزة، مثل اللايت كيور والهاند بيس، يسري عليها ضمان الشركة المصنعة أو الوكيل إن وُجد، ونساعدك في إجراءاته.</p>
+
+    <h3>طريقة الإرجاع</h3>
+    <ul>
+      <li>راسلنا على واتساب <span class="ltr">01042738603</span> برقم الطلب وصورة المنتج.</li>
+      <li>سلّم المنتج في نقطة الاستلام أو مقر ميديكا، أو يستلمه منك المندوب في موعد نتفق عليه.</li>
+      <li>نرد المبلغ بنفس طريقة الدفع خلال ٧ أيام من استلام المرتجع وفحصه. وطلبات العيادات بالأجل تُخصم قيمتها من كشف الحساب.</li>
+    </ul>
+  </section>
+
+  <section id="terms">
+    <h2>شروط الطلب والدفع</h2>
+    <h3>الأسعار والطلب</h3>
+    <ul>
+      <li>الأسعار بالجنيه المصري، وقد تتغير من وقت لآخر. يُحسب طلبك بالسعر المعروض وقت تأكيده.</li>
+      <li>نراجع كل طلب ونؤكده معك على واتساب أو بالاتصال. وإذا لم يتوفر أحد الأصناف نبلغك قبل التجهيز، ولا تدفع ثمنه.</li>
+      <li>المنتجات مخصصة للاستخدام المهني في طب الأسنان وللدراسة.</li>
+    </ul>
+    <h3>طرق الدفع</h3>
+    <ul>
+      <li><b>كاش عند الاستلام.</b></li>
+      <li><b>تحويل فوري:</b> InstaPay أو محفظة على رقم <span class="ltr">01023441502</span>، ثم رفع صورة الإيصال في التطبيق. يُجهَّز الطلب بعد التأكد من وصول التحويل.</li>
+      <li>لا نطلب منك أبدًا بيانات بطاقتك أو كلمة سر أي حساب.</li>
+    </ul>
+    <h3>حسابات العيادات</h3>
+    <ul>
+      <li>يُفعَّل حساب العيادة بعد مراجعة بياناتها. ويحق لميديكا رفض الطلب أو إيقاف الحساب إذا كانت البيانات غير صحيحة.</li>
+      <li>الشراء بالأجل يكون في حدود ائتمان ومدة سداد تُحدد لكل عيادة وتظهر في حسابها.</li>
+      <li>إذا تأخر سداد فاتورة عن موعدها، يتوقف الشراء بالأجل حتى سدادها، ويظل الشراء بالكاش متاحًا.</li>
+      <li>خصومات الكمية والكاش تظهر في التطبيق قبل تأكيد الطلب.</li>
+    </ul>
+  </section>
+
+  <section id="privacy">
+    <h2>سياسة الخصوصية</h2>
+    <h3>البيانات التي نجمعها</h3>
+    <ul>
+      <li><b>الطلبة:</b> الاسم، ورقم الموبايل، والجامعة والسنة الدراسية، والعنوان عند طلب التوصيل.</li>
+      <li><b>العيادات:</b> اسم العيادة والطبيب، ورقم القيد بالنقابة، والتليفون، والبريد الإلكتروني، والمحافظة والعنوان، والرقم الضريبي وصورة الترخيص إن أُضيفا.</li>
+      <li>صور إيصالات التحويل التي ترفعها، وتفاصيل طلباتك.</li>
+    </ul>
+    <h3>كيف نستخدمها</h3>
+    <ul>
+      <li>لتنفيذ طلباتك، والتواصل معك بشأنها، ومتابعة حسابات العيادات وفواتيرها فقط.</li>
+      <li>لا نبيع بياناتك ولا نشاركها مع أي جهة، إلا مع مندوب التوصيل بقدر ما يلزم لتسليم الطلب، أو إذا طلبتها جهة رسمية بحكم القانون.</li>
+      <li>لا نجمع بيانات بطاقات أو حسابات بنكية، فالتحويل يتم من تطبيقك مباشرة.</li>
+    </ul>
+    <h3>أين تُحفظ</h3>
+    <ul>
+      <li>تُحفظ البيانات على خدمة Google Firebase.</li>
+      <li>يحفظ التطبيق على جهازك بيانات آخر طلب ومحتوى السلة لتسهيل طلبك القادم. ويمكنك مسحها من إعدادات المتصفح.</li>
+    </ul>
+    <h3>حقك في حذف بياناتك</h3>
+    <p>يمكنك طلب نسخة من بياناتك أو حذفها في أي وقت برسالة على واتساب <span class="ltr">01042738603</span>، ونحذفها خلال ٣٠ يومًا، عدا الفواتير التي يلزمنا القانون بالاحتفاظ بها.</p>
+  </section>
+
+  <footer>
+    <div class="box">للاستفسار: واتساب <span class="ltr">01042738603</span></div>
+    شركة ميديكا للخدمات الطبية، رعاية متكاملة تحت سقف واحد<br>
+    <a href="index.html">العودة للتطبيق</a>
+  </footer>
+</main>
+</body>
+</html>
