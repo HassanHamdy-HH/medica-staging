@@ -412,6 +412,9 @@ function creditState(c, s, now = Date.now()) {
 }
 
 const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// بصمة «نية» الطلب: نفس العميل ونفس الأصناف ونفس الإجمالي وطريقة الدفع = نفس الطلب
+const orderSig = o => JSON.stringify([o.section, o.clinicId || '', o.phone, o.payment, o.delivery, o.total, (o.items || []).map(i => [i.productId, i.qty])]);
+
 function genOrderId(prefix) {
   const a = new Uint32Array(6);
   crypto.getRandomValues(a);
@@ -599,10 +602,11 @@ async function firebaseApi() {
     },
 
     // order: حقول الطلب المحسوبة من quote() · extra: { receipt, clinic }
+    // extra.orderNo: رقم ثابت لنفس «نية» الطلب، علشان إعادة المحاولة (ضغطتين أو نت قاطع) ما تعملش طلب تاني
     async placeOrder(order, extra = {}) {
       let lastErr;
       for (let attempt = 0; attempt < 3; attempt++) {
-        const id = genOrderId(order.section === 'student' ? 'S' : 'C');
+        const id = extra.orderNo || genOrderId(order.section === 'student' ? 'S' : 'C');
         let clinic = extra.clinic;
         if (order.payment === 'credit') clinic = await api.myClinic();
         const dueMs = order.payment === 'credit' ? Date.now() + clinic.termsDays * DAY : null;
@@ -616,8 +620,18 @@ async function firebaseApi() {
           if (!clinic.oldestDue) patch.oldestDue = data.dueDate;
           b.update(doc(db, 'clinics', clinic.id), patch);
         }
-        try { await b.commit(); return { orderNo: id, total: data.total, dueDate: dueMs, status: data.status }; }
-        catch (e) { lastErr = e; if (e.code !== 'permission-denied') throw e; }
+        const ok = { orderNo: id, total: data.total, dueDate: dueMs, status: data.status };
+        // لو النت قاطع: الطلب بيتحفظ على الجهاز ويتبعت لوحده أول ما النت يرجع (حتى بعد إعادة فتح التطبيق)
+        const commit = b.commit();
+        const res = await Promise.race([commit.then(() => 'sent', () => 'failed'), new Promise(r => setTimeout(() => r('queued'), 8000))]);
+        if (res === 'queued') { commit.catch(e => console.error('queued order failed', e)); return { ...ok, pending: true }; }
+        try { await commit; return ok; }
+        catch (e) {
+          lastErr = e;
+          if (e.code !== 'permission-denied') throw e;
+          // رقم ثابت ومرفوض: غالبًا الطلب ده نفسه اتسجّل قبل كده
+          if (extra.orderNo) { const t = await api.track(id).catch(() => null); if (t) return { ...ok, status: t.status, total: t.total }; throw e; }
+        }
       }
       throw lastErr;
     },
@@ -835,7 +849,8 @@ function demoApi() {
           if (order.total > st.available) fail('permission-denied', 'قيمة الطلب أكبر من المتاح من حد الائتمان');
         }
       }
-      const id = genOrderId(order.section === 'student' ? 'S' : 'C');
+      const id = extra.orderNo || genOrderId(order.section === 'student' ? 'S' : 'C');
+      if (db.orders[id]) { const o = db.orders[id]; return wait({ orderNo: id, total: o.total, dueDate: o.dueDate, status: db.tracking[id]?.status || o.status }); }
       const createdAt = Date.now();
       const dueDate = order.payment === 'credit' ? createdAt + db.clinics[session].termsDays * DAY : null;
       db.orders[id] = { id, ...ORDER_FIELDS(order), orderNo: id, dueDate, createdAt };

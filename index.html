@@ -645,6 +645,9 @@ function creditState(c, s, now = Date.now()) {
 }
 
 const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// بصمة «نية» الطلب: نفس العميل ونفس الأصناف ونفس الإجمالي وطريقة الدفع = نفس الطلب
+const orderSig = o => JSON.stringify([o.section, o.clinicId || '', o.phone, o.payment, o.delivery, o.total, (o.items || []).map(i => [i.productId, i.qty])]);
+
 function genOrderId(prefix) {
   const a = new Uint32Array(6);
   crypto.getRandomValues(a);
@@ -832,10 +835,11 @@ async function firebaseApi() {
     },
 
     // order: حقول الطلب المحسوبة من quote() · extra: { receipt, clinic }
+    // extra.orderNo: رقم ثابت لنفس «نية» الطلب، علشان إعادة المحاولة (ضغطتين أو نت قاطع) ما تعملش طلب تاني
     async placeOrder(order, extra = {}) {
       let lastErr;
       for (let attempt = 0; attempt < 3; attempt++) {
-        const id = genOrderId(order.section === 'student' ? 'S' : 'C');
+        const id = extra.orderNo || genOrderId(order.section === 'student' ? 'S' : 'C');
         let clinic = extra.clinic;
         if (order.payment === 'credit') clinic = await api.myClinic();
         const dueMs = order.payment === 'credit' ? Date.now() + clinic.termsDays * DAY : null;
@@ -849,8 +853,18 @@ async function firebaseApi() {
           if (!clinic.oldestDue) patch.oldestDue = data.dueDate;
           b.update(doc(db, 'clinics', clinic.id), patch);
         }
-        try { await b.commit(); return { orderNo: id, total: data.total, dueDate: dueMs, status: data.status }; }
-        catch (e) { lastErr = e; if (e.code !== 'permission-denied') throw e; }
+        const ok = { orderNo: id, total: data.total, dueDate: dueMs, status: data.status };
+        // لو النت قاطع: الطلب بيتحفظ على الجهاز ويتبعت لوحده أول ما النت يرجع (حتى بعد إعادة فتح التطبيق)
+        const commit = b.commit();
+        const res = await Promise.race([commit.then(() => 'sent', () => 'failed'), new Promise(r => setTimeout(() => r('queued'), 8000))]);
+        if (res === 'queued') { commit.catch(e => console.error('queued order failed', e)); return { ...ok, pending: true }; }
+        try { await commit; return ok; }
+        catch (e) {
+          lastErr = e;
+          if (e.code !== 'permission-denied') throw e;
+          // رقم ثابت ومرفوض: غالبًا الطلب ده نفسه اتسجّل قبل كده
+          if (extra.orderNo) { const t = await api.track(id).catch(() => null); if (t) return { ...ok, status: t.status, total: t.total }; throw e; }
+        }
       }
       throw lastErr;
     },
@@ -1068,7 +1082,8 @@ function demoApi() {
           if (order.total > st.available) fail('permission-denied', 'قيمة الطلب أكبر من المتاح من حد الائتمان');
         }
       }
-      const id = genOrderId(order.section === 'student' ? 'S' : 'C');
+      const id = extra.orderNo || genOrderId(order.section === 'student' ? 'S' : 'C');
+      if (db.orders[id]) { const o = db.orders[id]; return wait({ orderNo: id, total: o.total, dueDate: o.dueDate, status: db.tracking[id]?.status || o.status }); }
       const createdAt = Date.now();
       const dueDate = order.payment === 'credit' ? createdAt + db.clinics[session].termsDays * DAY : null;
       db.orders[id] = { id, ...ORDER_FIELDS(order), orderNo: id, dueDate, createdAt };
@@ -1155,7 +1170,8 @@ const I = {
 // ---------- التخزين المحلي ----------
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } },
+  del(k) { try { localStorage.removeItem(k); } catch { } }
 };
 
 const S = {
@@ -1199,6 +1215,7 @@ async function boot() {
   S.products = S.products.map(p => markProduct(p, S.settings.markupPct));
   S.pmap = Object.fromEntries(S.products.map(p => [p.id, p]));
   await loadAccount();
+  reconcilePending();
   S.api.onAuth(async u => {
     if ((u?.uid || null) === (S.user?.uid || null)) return;
     S.user = u; await loadAccount(); render();
@@ -1568,6 +1585,7 @@ function stuState() {
   return { del, pay, k: cartQuote(pay, del) };
 }
 function updStu() {
+  if (!$('#s-sum')) return;
   const { del, pay, k } = stuState();
   $('#s-addr-wrap').hidden = del !== 'home'; $('#s-now').hidden = pay !== 'instapay';
   $('#s-sum').innerHTML = `<div class="sumrow"><span>المنتجات (${itemsWord(k.count)})</span><span class="num">${money(k.itemsTotal)}</span></div>
@@ -1575,7 +1593,43 @@ function updStu() {
     <div class="sumrow total"><span>الإجمالي</span><span class="num">${money(k.total)}</span></div>`;
   $('#s-submit').textContent = `تأكيد الطلب (${money(k.total)})`;
 }
+// ---------- منع الطلب المكرر ----------
+// طلب واحد بس بيتبعت في نفس الوقت، ونفس النية (نفس السلة والعميل) بتاخد نفس رقم الطلب حتى لو اتعاد بعد ما النت يقطع
+function intentFor(order) {
+  const sig = orderSig(order), p = LS.get('medica-pending', null);
+  if (p && p.sig === sig && Date.now() - p.at < DAY) return p;
+  const np = { orderNo: genOrderId(order.section === 'student' ? 'S' : 'C'), sig, at: Date.now(), section: order.section, total: order.total, payment: order.payment, delivery: order.delivery, items: order.items.map(i => ({ productId: i.productId, name: i.name, qty: i.qty, unit: i.unit })) };
+  LS.set('medica-pending', np); return np;
+}
+async function placeOnce(order, extra) {
+  const it = intentFor(order);
+  const known = await S.api.track(it.orderNo).catch(() => null); // اتسجّل قبل كده؟
+  const r = known ? { orderNo: it.orderNo, total: known.total, status: known.status, dueDate: known.dueDate ?? null } : await S.api.placeOrder(order, { ...extra, orderNo: it.orderNo });
+  if (!r.pending) LS.del('medica-pending');
+  return r;
+}
+// لما التطبيق يفتح: لو فيه طلب كان بيتبعت والنت قطع، نتأكد إنه اتسجّل ونضيفه لـ«طلباتي»
+async function reconcilePending() {
+  const p = LS.get('medica-pending', null);
+  if (!p) return;
+  if (Date.now() - p.at > DAY) return LS.del('medica-pending');
+  const t = await S.api.track(p.orderNo).catch(() => null);
+  if (!t) return;
+  if (!S.history.some(h => h.orderNo === p.orderNo)) {
+    S.history.unshift({ orderNo: p.orderNo, section: p.section, createdAt: p.at, total: p.total, payment: p.payment, delivery: p.delivery, items: p.items });
+    S.history = S.history.slice(0, 30); LS.set('medica-history', S.history);
+    S.carts[p.section] = {}; saveCarts();
+    toast(`طلبك ${p.orderNo} اتسجّل.`);
+  }
+  LS.del('medica-pending');
+}
+
 async function submitStu() {
+  if (S.submitting) return; // ضغطة تانية والطلب لسه بيتبعت
+  S.submitting = true;
+  try { await submitStuOnce(); } finally { S.submitting = false; }
+}
+async function submitStuOnce() {
   const err = $('#s-err'), btn = $('#s-submit'); err.textContent = '';
   const { del, pay, k } = stuState();
   const name = $('#s-name').value.trim(), phone = latin($('#s-phone').value), addr = $('#s-addr').value.trim();
@@ -1595,7 +1649,7 @@ async function submitStu() {
       subtotal: k.subtotal, discount: k.discount, deliveryFee: k.deliveryFee, total: k.total,
       status: pay === 'cod' ? 'new' : receipt ? 'payment_review' : 'awaiting_payment', notes: $('#s-notes').value.trim().slice(0, 500)
     };
-    const r = await S.api.placeOrder(order, { receipt });
+    const r = await placeOnce(order, { receipt });
     if ($('#s-save').checked) { S.profile = { name, phone, university: order.university, studyYear: order.studyYear, address: addr || S.profile.address || '', delivery: del }; LS.set('medica-profile', S.profile); }
     finishOrder(r, order, del);
   } catch (e) { console.error(e); err.textContent = errMsg(e); busy(btn, false); updStu(); }
@@ -1627,6 +1681,7 @@ function cliState(pay) {
   return { st, kc, canCredit, why, k: cartQuote(pay) };
 }
 function updCli(first) {
+  if (!$('#c-opts')) return;
   let pay = $('[name=c-pay]:checked')?.value, x = cliState(pay);
   if (first) {
     pay = x.canCredit ? 'credit' : 'cod';
@@ -1645,6 +1700,11 @@ function updCli(first) {
   $('#c-submit').textContent = `تأكيد الطلب (${money(k.total)})`;
 }
 async function submitCli() {
+  if (S.submitting) return;
+  S.submitting = true;
+  try { await submitCliOnce(); } finally { S.submitting = false; }
+}
+async function submitCliOnce() {
   const err = $('#c-err'), btn = $('#c-submit'); err.textContent = '';
   const pay = $('[name=c-pay]:checked')?.value;
   const name = $('#c-rcv').value.trim(), phone = latin($('#c-phone').value), addr = $('#c-addr').value.trim();
@@ -1664,7 +1724,7 @@ async function submitCli() {
       subtotal: k.subtotal, discount: k.discount, deliveryFee: k.deliveryFee, total: k.total, status: 'new',
       notes: $('#c-note').value.trim().slice(0, 500)
     };
-    const r = await S.api.placeOrder(order, { clinic: S.clinic });
+    const r = await placeOnce(order, { clinic: S.clinic });
     S.clinic = await S.api.myClinic(); S.clinicOrders = null;
     finishOrder(r, order, 'home');
   } catch (e) { console.error(e); err.textContent = errMsg(e); busy(btn, false); updCli(false); }
@@ -1680,9 +1740,10 @@ function finishOrder(r, order, del) {
   const s = S.settings;
   const wa = waLink(s.whatsapp, `مرحبًا، أرسلت طلبًا من تطبيق ميديكا برقم ${r.orderNo} بإجمالي ${Math.round(r.total)} جنيه.`);
   const when = order.section === 'clinic' ? 'يصل الطلب إلى العيادة خلال ٢٤ إلى ٤٨ ساعة.' : del === 'home' ? 'يصل خلال ٢ إلى ٤ أيام.' : `يكون جاهزًا في ${esc(del)} خلال يومين.`;
-  const payLine = order.payment === 'cod' ? `المطلوب عند الاستلام ${money(r.total)}.`
+  const queued = r.pending ? '<b>النت ضعيف: طلبك محفوظ على جهازك وهيتبعت لوحده أول ما النت يرجع. ما تطلبوش تاني.</b> ' : '';
+  const payLine = queued + (order.payment === 'cod' ? `المطلوب عند الاستلام ${money(r.total)}.`
     : order.payment === 'credit' ? `أُضيف ${money(r.total)} إلى حساب العيادة، ويستحق في ${fdate(r.dueDate)}.`
-    : r.status === 'payment_review' ? 'وصلنا إيصال التحويل، ونراجعه الآن.' : 'نجهّز الطلب بعد وصول التحويل. ارفع الإيصال من «طلباتي».';
+    : r.status === 'payment_review' ? 'وصلنا إيصال التحويل، ونراجعه الآن.' : 'نجهّز الطلب بعد وصول التحويل. ارفع الإيصال من «طلباتي».');
   openSheet(`<div class="done" style="padding-top:24px">
       <div class="big">${I.check}</div>
       <h2>تم تسجيل طلبك</h2>
@@ -1946,11 +2007,13 @@ document.addEventListener('click', async e => {
     return;
   }
   if (a === 'attach') {
+    if (b.disabled || S.attaching) return;
     const f = $('#t-rcpt').files[0];
     if (!f) return toast('اختر صورة الإيصال أولًا.', 'error');
-    busy(b, true, 'جارٍ الرفع…');
+    busy(b, true, 'جارٍ الرفع…'); S.attaching = true;
     try { const data = await compressImage(f); await S.api.attachReceipt(b.dataset.no, data); toast('وصل الإيصال، وسنراجعه قريبًا.'); orderSheet(b.dataset.no); after.orders(); }
     catch (x) { toast(errMsg(x), 'error'); busy(b, false, 'رفع الإيصال'); }
+    finally { S.attaching = false; }
   }
 });
 document.addEventListener('keydown', e => {
