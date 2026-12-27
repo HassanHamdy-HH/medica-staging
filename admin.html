@@ -338,6 +338,7 @@ const DEFAULT_SETTINGS = {
   wallet: '01023441502',
   address: 'السويس',
   studentDeliveryFee: 60,
+  deliveryByAddress: true, // سعر التوصيل للطلبة بيتحدد لكل طلب حسب العنوان من لوحة الإدارة (لو false: سعر ثابت studentDeliveryFee)
   clinicDeliveryFee: 100,
   clinicFreeDeliveryOver: 5000,
   minWholesale: 2000,
@@ -369,7 +370,7 @@ const markPrice = (v, pct) => {
 const markProduct = (p, pct, wPct = pct) => !p ? p : { ...p, retailPrice: markPrice(p.retailPrice, pct), ...(p.wholesale ? { wholesale: markWholesale(p.wholesale, wPct) } : {}) };
 const markWholesale = (w, pct) => (!w || !pct) ? w : { ...w, packPrice: markPrice(w.packPrice, pct) };
 
-function quote({ section, items, products, wholesale, s, payment, delivery }) {
+function quote({ section, items, products, wholesale, s, payment, delivery, fixedFee }) {
   const lines = [];
   let subtotal = 0, itemsTotal = 0, count = 0;
   for (const [pid, qtyRaw] of items) {
@@ -391,7 +392,8 @@ function quote({ section, items, products, wholesale, s, payment, delivery }) {
     count += qty;
   }
   let fee = 0, cod = 0;
-  if (section === 'student') fee = delivery === 'home' ? Number(s.studentDeliveryFee) : 0;
+  // التوصيل حسب العنوان: وقت الطلب بصفر، والإدارة بتحدده بعدين (fixedFee = اللي اتحدد فعلًا، لمراجعة الإجمالي)
+  if (section === 'student') fee = delivery !== 'home' ? 0 : fixedFee != null ? Number(fixedFee) : s.deliveryByAddress ? 0 : Number(s.studentDeliveryFee);
   else {
     fee = itemsTotal >= s.clinicFreeDeliveryOver ? 0 : Number(s.clinicDeliveryFee);
     if (payment === 'cod') cod = Math.round(itemsTotal * s.codDiscountPct / 100);
@@ -682,6 +684,15 @@ async function firebaseApi() {
       if (o.clinicId) await api.recomputeClinic(o.clinicId);
     },
     async saveAdminNotes(id, adminNotes) { await updateDoc(doc(db, 'orders', id), { adminNotes }); },
+    // سعر التوصيل حسب العنوان: بيتضاف للطلب ولصفحة التتبع (اللي العميل بيشوفها)
+    async setDeliveryFee(o, fee) {
+      const total = Math.round((o.subtotal - (o.discount || 0) + fee) * 100) / 100;
+      const b = writeBatch(db);
+      b.update(doc(db, 'orders', o.id), { deliveryFee: fee, total, deliveryFeeSet: true });
+      b.set(doc(db, 'tracking', o.id), { deliveryFee: fee, total }, { merge: true });
+      await b.commit();
+      return total;
+    },
     async recomputeClinic(uid) {
       const r = await getDocs(query(collection(db, 'orders'), where('clinicId', '==', uid)));
       let used = 0, oldest = null;
@@ -895,6 +906,12 @@ function demoApi() {
     },
     async setCreditPaid(o, paid) { requireAdmin(); db.orders[o.id].paidAt = paid ? Date.now() : null; if (o.clinicId) recompute(db, o.clinicId); save(); return wait(); },
     async saveAdminNotes(id, notes) { requireAdmin(); db.orders[id].adminNotes = notes; save(); return wait(); },
+    async setDeliveryFee(o, fee) {
+      requireAdmin(); const x = db.orders[o.id], total = x.subtotal - (x.discount || 0) + fee;
+      Object.assign(x, { deliveryFee: fee, total, deliveryFeeSet: true });
+      if (db.tracking[o.id]) Object.assign(db.tracking[o.id], { deliveryFee: fee, total });
+      save(); return wait(total);
+    },
     async recomputeClinic(uid) { requireAdmin(); recompute(db, uid); save(); return wait(); },
     async listAllProducts() { requireAdmin(); return wait(sortProducts(Object.values(clone(db.products)).map(p => ({ ...p, wholesale: clone(db.wholesale[p.id] || null) })))); },
     async saveProduct(id, p, w) {
@@ -1076,7 +1093,7 @@ function ordersTable(list, empty) {
       <td>${esc(o.section === 'clinic' ? clinicName(o.clinicId) || o.customerName : o.customerName)}<div class="muted small">${o.section === 'student' ? esc(o.university) : esc(o.customerName)}</div></td>
       <td><span class="tag ${o.section === 'student' ? '' : 'solid'}">${o.section === 'student' ? 'طلبة' : 'عيادات'}</span></td>
       <td>${PAY[o.payment]}${o.payment === 'credit' && o.status !== 'cancelled' ? `<div class="small ${o.paidAt ? 'muted' : o.dueDate < now ? 'err' : 'muted'}">${o.paidAt ? 'مسددة' : (o.dueDate < now ? 'متأخرة · ' : 'تستحق ') + fdate(o.dueDate)}</div>` : ''}</td>
-      <td class="n num">${money(o.total)}</td>
+      <td class="n num">${money(o.total)}${o.section === 'student' && o.delivery === 'home' && !o.deliveryFeeSet && !o.deliveryFee && o.status !== 'cancelled' ? '<div class="small err">+ التوصيل: حدّد السعر</div>' : ''}</td>
       <td>${statusTag(o.status)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -1127,7 +1144,9 @@ function orderModal(id) {
   const mp = A.products.map(p => markProduct(p, A.settings.markupPct, A.settings.clinicMarkupPct));
   const pmap = Object.fromEntries(mp.map(p => [p.id, p]));
   const wmap = Object.fromEntries(mp.filter(p => p.wholesale).map(p => [p.id, p.wholesale]));
-  const chk = quote({ section: o.section, items: o.items.map(i => [i.productId, i.qty]), products: pmap, wholesale: wmap, s: A.settings, payment: o.payment, delivery: o.delivery });
+  const chk = quote({ section: o.section, items: o.items.map(i => [i.productId, i.qty]), products: pmap, wholesale: wmap, s: A.settings, payment: o.payment, delivery: o.delivery, fixedFee: o.section === 'student' && o.delivery === 'home' ? (o.deliveryFee || 0) : undefined });
+  // توصيل الطلبة حسب العنوان: لسه ما اتحددش؟
+  const feeOpen = o.section === 'student' && o.delivery === 'home' && !o.deliveryFeeSet && !o.deliveryFee && o.status !== 'cancelled';
   const missing = o.items.filter(i => !chk.lines.find(l => l.productId === i.productId));
   const diff = o.total - chk.total;
   const priceAlert = missing.length
@@ -1164,9 +1183,14 @@ function orderModal(id) {
     <div class="sum">
       <div class="sumrow"><span>قبل الخصم</span><span class="num">${money(o.subtotal)}</span></div>
       ${o.discount ? `<div class="sumrow disc"><span>الخصم</span><span class="num">− ${money(o.discount)}</span></div>` : ''}
-      <div class="sumrow"><span>التوصيل</span><span class="num">${o.deliveryFee ? money(o.deliveryFee) : 'مجاني'}</span></div>
+      <div class="sumrow"><span>التوصيل</span><span class="num">${feeOpen ? '<span class="tag warning">لسه ما اتحددش</span>' : o.deliveryFee ? money(o.deliveryFee) : 'مجاني'}</span></div>
       <div class="sumrow total"><span>الإجمالي</span><span class="num">${money(o.total)}</span></div>
     </div>
+    ${o.section === 'student' && o.delivery === 'home' && o.status !== 'cancelled' ? `<fieldset class="noprint"><legend>سعر التوصيل لهذا العنوان</legend>
+      ${feeOpen ? `<div class="alert warning">${ICON.alert}<span>حدد سعر التوصيل وبلّغ العميل قبل تجهيز الطلب${o.payment === 'instapay' ? '، لأنه هيحوّل الإجمالي بعد ما يعرفه' : ''}.</span></div>` : ''}
+      <div class="row"><input id="o-fee" type="number" min="0" step="5" inputmode="numeric" style="max-width:140px" value="${o.deliveryFeeSet || o.deliveryFee ? esc(o.deliveryFee) : ''}" placeholder="بالجنيه" aria-label="سعر التوصيل بالجنيه"><button class="btn self" data-act="save-fee" data-id="${esc(o.id)}">حفظ سعر التوصيل</button></div>
+      ${!feeOpen && waLink(o.phone, '') ? `<a class="btn sec self" target="_blank" rel="noopener" href="${waLink(o.phone, `مرحبًا ${o.customerName}، سعر توصيل طلبك ${o.orderNo} من ميديكا ${Math.round(o.deliveryFee || 0)} جنيه، والإجمالي ${Math.round(o.total)} جنيه.${o.payment === 'instapay' && o.status === 'awaiting_payment' ? ` حوّل الإجمالي على ${A.settings.instapay || A.settings.wallet} وارفع صورة الإيصال من «طلباتي» في التطبيق.` : ' بتدفعه كاش عند الاستلام.'}`)}">${ICON.whatsapp || ''}<span>بلّغ العميل على واتساب</span></a>` : ''}
+    </fieldset>` : ''}
     <div class="noprint">${priceAlert}</div>
     <div class="cols2 noprint">
       <fieldset><legend>حالة الطلب</legend>
@@ -1319,7 +1343,8 @@ V.settings = () => {
         <p class="muted small full">السعر المكتوب في كل منتج هو السعر الأساسي. التقريب لأقرب جنيه تحت ١٠٠ جنيه، ولأقرب ٥ جنيه من ١٠٠ فأكثر.</p>
       </div></section>
       <section class="panel"><div class="ph"><h2>الطلبة</h2></div><div class="pad fgrid">
-        ${num('s-sfee', 'رسوم التوصيل للطلبة بالجنيه', s.studentDeliveryFee)}
+        <label class="check"><input type="checkbox" id="s-byaddr" ${s.deliveryByAddress ? 'checked' : ''}> سعر توصيل الطلبة حسب العنوان (بتحدده لكل طلب)</label>
+        ${num('s-sfee', 'سعر توصيل ثابت للطلبة بالجنيه (لو مش حسب العنوان)', s.studentDeliveryFee)}
         <label for="s-pick" class="full">نقاط الاستلام المجانية <span class="hint">(نقطة في كل سطر)</span><textarea id="s-pick">${esc(s.pickupPoints.join('\n'))}</textarea></label>
       </div></section>
       <section class="panel"><div class="ph"><h2>العيادات والآجل</h2></div><div class="pad fgrid">
@@ -1390,6 +1415,13 @@ document.addEventListener('click', async e => {
     return act(b, 'جارٍ الحفظ…', async () => {
       await A.api.setCreditPaid(o, !o.paidAt); await reload(['orders', 'clinics']); render(); orderModal(id);
       toast(o.paidAt ? 'تم إلغاء تسجيل السداد.' : 'تم تسجيل سداد الفاتورة وتحديث رصيد العيادة.');
+    });
+  }
+  if (a === 'save-fee') {
+    const o = A.orders.find(x => x.id === id), v = Number(latin($('#o-fee').value));
+    if ($('#o-fee').value.trim() === '' || !Number.isFinite(v) || v < 0 || v > 2000) return toast('اكتب سعر التوصيل بالجنيه (من ٠ لـ ٢٠٠٠).', 'error');
+    return act(b, 'جارٍ الحفظ…', async () => {
+      await A.api.setDeliveryFee(o, Math.round(v)); await reload(['orders']); render(); orderModal(id); toast('اتحفظ سعر التوصيل. بلّغ العميل من زرار واتساب.');
     });
   }
   if (a === 'save-notes') {
@@ -1488,7 +1520,7 @@ document.addEventListener('submit', async e => {
     if (!pick.length) return $('#s-err').textContent = 'أضف نقطة استلام واحدة على الأقل.';
     const s = {
       whatsapp: latin(t('#s-wa')), phone: latin(t('#s-phone')), instapay: t('#s-insta'), wallet: latin(t('#s-wallet')), address: t('#s-addr'),
-      studentDeliveryFee: g('#s-sfee'), pickupPoints: pick,
+      studentDeliveryFee: g('#s-sfee'), deliveryByAddress: $('#s-byaddr').checked, pickupPoints: pick,
       minWholesale: g('#s-min'), clinicDeliveryFee: g('#s-cfee'), clinicFreeDeliveryOver: g('#s-free'), codDiscountPct: g('#s-cod'), markupPct: Math.min(500, g('#s-markup')), clinicsEnabled: $('#s-clinics').checked, clinicMarkupPct: Math.min(500, g('#s-cmarkup')),
       tier1Qty: Math.max(1, g('#s-t1q')), tier1Pct: g('#s-t1p'), tier2Qty: Math.max(1, g('#s-t2q')), tier2Pct: g('#s-t2p'),
       pauseAfterDays: g('#s-pause'), defaultTermsDays: g('#s-terms')

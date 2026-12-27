@@ -579,6 +579,7 @@ const DEFAULT_SETTINGS = {
   wallet: '01023441502',
   address: 'السويس',
   studentDeliveryFee: 60,
+  deliveryByAddress: true, // سعر التوصيل للطلبة بيتحدد لكل طلب حسب العنوان من لوحة الإدارة (لو false: سعر ثابت studentDeliveryFee)
   clinicDeliveryFee: 100,
   clinicFreeDeliveryOver: 5000,
   minWholesale: 2000,
@@ -610,7 +611,7 @@ const markPrice = (v, pct) => {
 const markProduct = (p, pct, wPct = pct) => !p ? p : { ...p, retailPrice: markPrice(p.retailPrice, pct), ...(p.wholesale ? { wholesale: markWholesale(p.wholesale, wPct) } : {}) };
 const markWholesale = (w, pct) => (!w || !pct) ? w : { ...w, packPrice: markPrice(w.packPrice, pct) };
 
-function quote({ section, items, products, wholesale, s, payment, delivery }) {
+function quote({ section, items, products, wholesale, s, payment, delivery, fixedFee }) {
   const lines = [];
   let subtotal = 0, itemsTotal = 0, count = 0;
   for (const [pid, qtyRaw] of items) {
@@ -632,7 +633,8 @@ function quote({ section, items, products, wholesale, s, payment, delivery }) {
     count += qty;
   }
   let fee = 0, cod = 0;
-  if (section === 'student') fee = delivery === 'home' ? Number(s.studentDeliveryFee) : 0;
+  // التوصيل حسب العنوان: وقت الطلب بصفر، والإدارة بتحدده بعدين (fixedFee = اللي اتحدد فعلًا، لمراجعة الإجمالي)
+  if (section === 'student') fee = delivery !== 'home' ? 0 : fixedFee != null ? Number(fixedFee) : s.deliveryByAddress ? 0 : Number(s.studentDeliveryFee);
   else {
     fee = itemsTotal >= s.clinicFreeDeliveryOver ? 0 : Number(s.clinicDeliveryFee);
     if (payment === 'cod') cod = Math.round(itemsTotal * s.codDiscountPct / 100);
@@ -923,6 +925,15 @@ async function firebaseApi() {
       if (o.clinicId) await api.recomputeClinic(o.clinicId);
     },
     async saveAdminNotes(id, adminNotes) { await updateDoc(doc(db, 'orders', id), { adminNotes }); },
+    // سعر التوصيل حسب العنوان: بيتضاف للطلب ولصفحة التتبع (اللي العميل بيشوفها)
+    async setDeliveryFee(o, fee) {
+      const total = Math.round((o.subtotal - (o.discount || 0) + fee) * 100) / 100;
+      const b = writeBatch(db);
+      b.update(doc(db, 'orders', o.id), { deliveryFee: fee, total, deliveryFeeSet: true });
+      b.set(doc(db, 'tracking', o.id), { deliveryFee: fee, total }, { merge: true });
+      await b.commit();
+      return total;
+    },
     async recomputeClinic(uid) {
       const r = await getDocs(query(collection(db, 'orders'), where('clinicId', '==', uid)));
       let used = 0, oldest = null;
@@ -1136,6 +1147,12 @@ function demoApi() {
     },
     async setCreditPaid(o, paid) { requireAdmin(); db.orders[o.id].paidAt = paid ? Date.now() : null; if (o.clinicId) recompute(db, o.clinicId); save(); return wait(); },
     async saveAdminNotes(id, notes) { requireAdmin(); db.orders[id].adminNotes = notes; save(); return wait(); },
+    async setDeliveryFee(o, fee) {
+      requireAdmin(); const x = db.orders[o.id], total = x.subtotal - (x.discount || 0) + fee;
+      Object.assign(x, { deliveryFee: fee, total, deliveryFeeSet: true });
+      if (db.tracking[o.id]) Object.assign(db.tracking[o.id], { deliveryFee: fee, total });
+      save(); return wait(total);
+    },
     async recomputeClinic(uid) { requireAdmin(); recompute(db, uid); save(); return wait(); },
     async listAllProducts() { requireAdmin(); return wait(sortProducts(Object.values(clone(db.products)).map(p => ({ ...p, wholesale: clone(db.wholesale[p.id] || null) })))); },
     async saveProduct(id, p, w) {
@@ -1602,7 +1619,7 @@ function changeQty(id, d) {
 // ---------- إتمام طلب الطالب ----------
 function stuCheckout() {
   const s = S.settings, pf = S.profile;
-  const dels = [...s.pickupPoints.map(p => ({ v: p, t: 'استلام من ' + p, d: 'مجاني' })), { v: 'home', t: 'توصيل للعنوان', d: money(s.studentDeliveryFee) + '، من ٢ إلى ٤ أيام' }];
+  const dels = [...s.pickupPoints.map(p => ({ v: p, t: 'استلام من ' + p, d: 'مجاني' })), { v: 'home', t: 'توصيل للعنوان', d: (s.deliveryByAddress ? 'السعر حسب العنوان، وهنبلغك بيه قبل الشحن' : money(s.studentDeliveryFee)) + '، من ٢ إلى ٤ أيام' }];
   const del0 = dels.find(d => d.v === pf.delivery) ? pf.delivery : dels[0].v;
   openSheet(`<form id="f-stu" class="stack" style="gap:14px" novalidate>
     <div class="shead"><h2>تأكيد الطلب</h2><button type="button" class="xbtn" data-act="close-sheet" aria-label="إغلاق">${I.x}</button></div>
@@ -1620,6 +1637,7 @@ function stuCheckout() {
     <fieldset><legend>طريقة الدفع</legend>
       <label class="opt"><input type="radio" name="s-pay" value="cod" checked><span>كاش عند الاستلام<small>تدفع للمندوب أو عند الاستلام</small></span></label>
       <label class="opt"><input type="radio" name="s-pay" value="instapay"><span>تحويل فوري: InstaPay أو محفظة<small>يُجهَّز الطلب بعد تأكيد التحويل</small></span></label>
+      <div class="note" id="s-later" hidden><span>هنبعتلك سعر التوصيل على واتساب. بعدها حوّل الإجمالي ${payTo(s)} وارفع صورة الإيصال من «طلباتي».</span></div>
       <div class="note" id="s-now" hidden>
         <span>حوّل الإجمالي ${payTo(s)}.</span>
         <label for="s-receipt">صورة الإيصال <span class="hint">(أو ارفعها لاحقًا من «طلباتي»)</span><input type="file" id="s-receipt" accept="image/jpeg,image/png,image/webp"></label>
@@ -1642,10 +1660,11 @@ function stuState() {
 function updStu() {
   if (!$('#s-sum')) return;
   const { del, pay, k } = stuState();
-  $('#s-addr-wrap').hidden = del !== 'home'; $('#s-now').hidden = pay !== 'instapay';
+  const later = del === 'home' && S.settings.deliveryByAddress; // سعر التوصيل لسه هيتحدد
+  $('#s-addr-wrap').hidden = del !== 'home'; $('#s-now').hidden = pay !== 'instapay' || later; $('#s-later').hidden = pay !== 'instapay' || !later;
   $('#s-sum').innerHTML = `<div class="sumrow"><span>المنتجات (${itemsWord(k.count)})</span><span class="num">${money(k.itemsTotal)}</span></div>
-    <div class="sumrow"><span>${del === 'home' ? 'التوصيل' : 'الاستلام'}</span><span class="num">${k.deliveryFee ? money(k.deliveryFee) : 'مجاني'}</span></div>
-    <div class="sumrow total"><span>الإجمالي</span><span class="num">${money(k.total)}</span></div>`;
+    <div class="sumrow"><span>${del === 'home' ? 'التوصيل' : 'الاستلام'}</span><span class="num">${later ? 'حسب العنوان' : k.deliveryFee ? money(k.deliveryFee) : 'مجاني'}</span></div>
+    <div class="sumrow total"><span>${later ? 'الإجمالي من غير التوصيل' : 'الإجمالي'}</span><span class="num">${money(k.total)}</span></div>`;
   $('#s-submit').textContent = `تأكيد الطلب (${money(k.total)})`;
 }
 // ---------- منع الطلب المكرر ----------
@@ -1696,7 +1715,8 @@ async function submitStuOnce() {
   busy(btn, true, 'جارٍ إرسال الطلب…');
   try {
     let receipt = null;
-    const f = $('#s-receipt').files[0];
+    const feeLater = del === 'home' && S.settings.deliveryByAddress;
+    const f = feeLater ? null : $('#s-receipt').files[0]; // التحويل بعد ما نبلغه بسعر التوصيل
     if (pay === 'instapay' && f) receipt = await compressImage(f);
     const order = {
       section: 'student', clinicId: null, customerName: name, phone, university: $('#s-uni').value, studyYear: $('#s-year').value,
@@ -1788,7 +1808,8 @@ async function submitCliOnce() {
 // بعد نجاح الطلب
 function finishOrder(r, order, del) {
   S.carts[order.section] = {}; saveCarts();
-  S.history.unshift({ orderNo: r.orderNo, section: order.section, createdAt: Date.now(), total: r.total, payment: order.payment, delivery: del, items: order.items.map(i => ({ productId: i.productId, name: i.name, qty: i.qty, unit: i.unit })) });
+  const feeLater = order.section === 'student' && del === 'home' && S.settings.deliveryByAddress;
+  S.history.unshift({ orderNo: r.orderNo, section: order.section, createdAt: Date.now(), total: r.total, payment: order.payment, delivery: del, ...(feeLater ? { feeLater: true } : {}), items: order.items.map(i => ({ productId: i.productId, name: i.name, qty: i.qty, unit: i.unit })) });
   S.history = S.history.slice(0, 30); LS.set('medica-history', S.history);
   S.statuses[r.orderNo] = { status: r.status, total: r.total, createdAt: Date.now(), payment: order.payment, section: order.section };
   buzz();
@@ -1796,7 +1817,8 @@ function finishOrder(r, order, del) {
   const wa = waLink(s.whatsapp, `مرحبًا، أرسلت طلبًا من تطبيق ميديكا برقم ${r.orderNo} بإجمالي ${Math.round(r.total)} جنيه.`);
   const when = order.section === 'clinic' ? 'يصل الطلب إلى العيادة خلال ٢٤ إلى ٤٨ ساعة.' : del === 'home' ? 'يصل خلال ٢ إلى ٤ أيام.' : `يكون جاهزًا في ${esc(del)} خلال يومين.`;
   const queued = r.pending ? '<b>النت ضعيف: طلبك محفوظ على جهازك وهيتبعت لوحده أول ما النت يرجع. ما تطلبوش تاني.</b> ' : '';
-  const payLine = queued + (order.payment === 'cod' ? `المطلوب عند الاستلام ${money(r.total)}.`
+  const payLine = queued + (feeLater ? `إجمالي المنتجات ${money(r.total)}، وهنكلمك على واتساب بسعر التوصيل حسب عنوانك.${order.payment === 'instapay' ? ' بعدها حوّل الإجمالي وارفع الإيصال من «طلباتي».' : ' وبتدفع الإجمالي كاش عند الاستلام.'}`
+    : order.payment === 'cod' ? `المطلوب عند الاستلام ${money(r.total)}.`
     : order.payment === 'credit' ? `أُضيف ${money(r.total)} إلى حساب العيادة، ويستحق في ${fdate(r.dueDate)}.`
     : r.status === 'payment_review' ? 'وصلنا إيصال التحويل، ونراجعه الآن.' : 'نجهّز الطلب بعد وصول التحويل. ارفع الإيصال من «طلباتي».');
   openSheet(`<div class="done" style="padding-top:24px">
@@ -1874,17 +1896,21 @@ async function orderSheet(no) {
   if (t) S.statuses[no] = t;
   const lvl = status === 'delivered' ? 4 : status === 'shipping' ? 3 : status === 'preparing' ? 2 : 1;
   const s = S.settings, wa = waLink(s.whatsapp, `مرحبًا، أستفسر عن طلبي رقم ${no}`);
+  // التوصيل حسب العنوان: لسه ما اتحددش لحد ما الإدارة تحطه (بيظهر في t.deliveryFee)
+  const feeLater = local?.feeLater && t?.deliveryFee == null && status !== 'cancelled', feeSet = t?.deliveryFee != null;
   openSheet(`
     <div class="shead"><button class="code" data-act="copy" data-text="${esc(no)}" aria-label="نسخ رقم الطلب" style="border:0;cursor:pointer;font-size:20px;display:inline-flex;gap:8px;align-items:center">${esc(no)} ${I.copy}</button><button class="xbtn" data-act="close-sheet" aria-label="إغلاق">${I.x}</button></div>
     <div class="row between">${statusTag(status)}<span class="muted small">${fdate(created)}، ${PAY[payment] || ''}</span></div>
     ${status === 'cancelled' ? `<div class="alert danger">${I.alert}<span>تم إلغاء هذا الطلب. للاستفسار تواصل معنا.</span></div>` : `<div class="steps" aria-label="مراحل الطلب">${['تم الاستلام', 'التجهيز', 'في الطريق', 'تم التسليم'].map((x, i) => `<div class="${i < lvl ? 'on' : ''}"><i></i>${x}</div>`).join('')}</div>`}
-    ${status === 'awaiting_payment' ? `<div class="note"><b>في انتظار التحويل</b>
+    ${feeLater ? `<div class="note"><b>سعر التوصيل لسه بيتحدد</b><span>هنكلمك على واتساب بسعر التوصيل حسب عنوانك${status === 'awaiting_payment' ? '، وبعدها هتلاقي الإجمالي هنا وتقدر تحوّل وترفع الإيصال' : ''}.</span></div>` : ''}
+    ${status === 'awaiting_payment' && !feeLater ? `<div class="note"><b>في انتظار التحويل</b>
       <span>حوّل ${money(total)} ${payTo(s)}، ثم ارفع صورة الإيصال.</span>
       <label for="t-rcpt">صورة الإيصال<input type="file" id="t-rcpt" accept="image/jpeg,image/png,image/webp"></label>
       <button class="btn self" data-act="attach" data-no="${esc(no)}">رفع الإيصال</button></div>` : ''}
     ${status === 'payment_review' ? '<p class="muted">وصلنا إيصال التحويل، ونراجعه الآن.</p>' : ''}
     ${local ? `<div class="box" style="padding-block:6px">${local.items.map(i => `<div class="sumrow" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(i.name)} <span class="muted small">× ${n(i.qty)} ${esc(i.unit || '')}</span></span>${i.line != null ? `<span class="num">${money(i.line)}</span>` : ''}</div>`).join('')}</div>` : ''}
-    <div class="sumrow total"><span>الإجمالي</span><span class="num">${money(total)}</span></div>
+    ${feeSet && t.deliveryFee ? `<div class="sumrow"><span>التوصيل</span><span class="num">${money(t.deliveryFee)}</span></div>` : ''}
+    <div class="sumrow total"><span>${feeLater ? 'الإجمالي من غير التوصيل' : 'الإجمالي'}</span><span class="num">${money(total)}</span></div>
     <div class="cta">
       ${local ? `<button class="btn wide" data-act="reorder" data-no="${esc(no)}">${I.repeat}<span>اطلب نفس الأصناف مرة أخرى</span></button>` : ''}
       ${wa ? `<a class="btn sec wide" href="${wa}" target="_blank" rel="noopener">${I.whatsapp}<span>استفسر عن الطلب</span></a>` : ''}
