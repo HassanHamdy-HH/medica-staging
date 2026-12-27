@@ -498,6 +498,7 @@ button { font: inherit; }
 <div id="demo" class="demo" hidden></div>
 <div id="offline" class="offline" hidden>أنت غير متصل بالإنترنت. تظهر آخر بيانات محفوظة.</div>
 <div id="root"><div class="welcome"><div class="loading">جارٍ فتح ميديكا…</div></div></div>
+<script>/* النت الضعيف: لو الفتح طوّل، نطمّن العميل ونديله زرار إعادة */setTimeout(function(){var l=document.querySelector('#root .welcome .loading');if(l&&!l.dataset.slow){l.dataset.slow=1;l.insertAdjacentHTML('afterend','<p class="muted small" style="text-align:center">الاتصال بطيء، ما زلنا نحمّل المتجر…</p><button class="btn sec" onclick="location.reload()">إعادة المحاولة</button>');}},10000);</script>
 <div id="sheet" class="sheet-wrap" hidden><div class="sheet" id="sheet-in" role="dialog" aria-modal="true" aria-label="تفاصيل"></div></div>
 <noscript><p style="padding:24px">التطبيق يحتاج تفعيل JavaScript في المتصفح.</p></noscript>
 <script src="config.js"></script>
@@ -1221,7 +1222,11 @@ async function boot() {
     S.user = u; await loadAccount(); render();
   });
   addEventListener('hashchange', route);
-  addEventListener('popstate', () => { if (S.sheet) hideSheet(); });
+  addEventListener('popstate', () => {
+    // رجوع عملناه احنا وإحنا بنقفل شاشة: ما نقفلش شاشة جديدة اتفتحت بعدها
+    if (S.popPending) { S.popPending = false; clearTimeout(S.popTimer); pushSheetState(); return; }
+    if (S.sheet) hideSheet();
+  });
   addEventListener('online', netState); addEventListener('offline', netState); netState();
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; if (['shop', 'account'].includes(S.view)) render(); });
   addEventListener('appinstalled', () => { S.installEvt = null; toast('تم تثبيت تطبيق ميديكا.'); });
@@ -1941,12 +1946,21 @@ function openSheet(html, full = false) {
   s.className = 'sheet' + (full ? ' full' : '');
   s.innerHTML = (full ? '' : '<div class="grab"></div>') + html;
   w.hidden = false; document.body.style.overflow = 'hidden'; s.scrollTop = 0;
-  if (!S.sheet) { S.sheet = true; try { history.pushState({ sheet: true }, ''); S.sheetState = true; } catch { S.sheetState = false; } }
+  if (!S.sheet) { S.sheet = true; S.sheetState = false; pushSheetState(); }
+}
+// زرار الرجوع في الموبايل يقفل الشاشة. لو لسه فيه رجوع من شاشة اتقفلت، نستناه الأول
+function pushSheetState() {
+  if (!S.sheet || S.sheetState || S.popPending) return;
+  try { history.pushState({ sheet: true }, ''); S.sheetState = true; } catch { S.sheetState = false; }
 }
 function hideSheet() { S.gsheet = null; $('#sheet').hidden = true; $('#sheet-in').innerHTML = ''; document.body.style.overflow = ''; S.sheet = null; }
 function closeSheet() {
-  if (S.sheet && S.sheetState && history.state?.sheet) { history.back(); setTimeout(() => { if (S.sheet) hideSheet(); }, 350); }
-  else hideSheet();
+  const back = S.sheet && S.sheetState && history.state?.sheet;
+  hideSheet(); S.sheetState = false;
+  if (back) {
+    S.popPending = true; history.back();
+    S.popTimer = setTimeout(() => { S.popPending = false; pushSheetState(); }, 1000); // لو الرجوع ما وصلش
+  }
 }
 async function goto(h) {
   if (S.sheet && S.sheetState && history.state?.sheet) {
