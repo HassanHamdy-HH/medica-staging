@@ -572,6 +572,16 @@ async function firebaseApi() {
       const r = await getDocs(query(collection(db, 'products'), where('active', '==', true)));
       return sortProducts(r.docs.map(norm));
     },
+    // فتح سريع: الكتالوج من التخزين المحلي على الجهاز (من غير نت)، ولو مفيش بيرجع null
+    async catalogFromCache() {
+      try {
+        const [s, p] = await Promise.all([F.getDocFromCache(doc(db, 'config', 'settings')), F.getDocsFromCache(query(collection(db, 'products'), where('active', '==', true)))]);
+        if (!p.size) return null;
+        return { settings: { ...DEFAULT_SETTINGS, ...(s.exists() ? s.data() : {}) }, products: sortProducts(p.docs.map(norm)) };
+      } catch { return null; }
+    },
+    async settingsFromServer() { const s = await F.getDocFromServer(doc(db, 'config', 'settings')); return { ...DEFAULT_SETTINGS, ...(s.exists() ? s.data() : {}) }; },
+    async productsFromServer() { const r = await F.getDocsFromServer(query(collection(db, 'products'), where('active', '==', true))); return sortProducts(r.docs.map(norm)); },
     async listWholesale() {
       const r = await getDocs(collection(db, 'wholesale'));
       return Object.fromEntries(r.docs.map(x => [x.id, x.data()]));
@@ -692,12 +702,14 @@ async function firebaseApi() {
       const b = writeBatch(db);
       b.set(ref, p);
       if (w) b.set(doc(db, 'wholesale', ref.id), w); else b.delete(doc(db, 'wholesale', ref.id));
+      b.set(doc(db, 'config', 'settings'), { catalogVersion: Date.now() }, { merge: true }); // الأجهزة تعرف إن المنتجات اتغيرت
       await b.commit();
       return ref.id;
     },
     async deleteProduct(id) {
       const b = writeBatch(db);
       b.delete(doc(db, 'products', id)); b.delete(doc(db, 'wholesale', id));
+      b.set(doc(db, 'config', 'settings'), { catalogVersion: Date.now() }, { merge: true });
       await b.commit();
     },
     async seedSamples() {
@@ -710,6 +722,7 @@ async function firebaseApi() {
         });
         await b.commit();
       }
+      await setDoc(doc(db, 'config', 'settings'), { catalogVersion: Date.now() }, { merge: true });
     },
     async listClinics() {
       const r = await getDocs(collection(db, 'clinics'));

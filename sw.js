@@ -1,6 +1,6 @@
 // ميديكا — يحفظ ملفات التطبيق ليفتح بسرعة وبدون إنترنت.
 // غيّر رقم الإصدار عند كل تحديث للملفات علشان الأجهزة تاخد النسخة الجديدة.
-const VERSION = 'medica-v8';
+const VERSION = 'medica-v9';
 const SHELL = ['./', './index.html', './config.js', './policies.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg'];
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 
@@ -20,8 +20,16 @@ self.addEventListener('fetch', e => {
   // صفحات التطبيق: من الشبكة أولًا (علشان التحديثات توصل)، ومن المحفوظ لو مفيش نت
   if (req.mode === 'navigate') {
     // no-cache: يسأل السيرفر كل مرة بدل نسخة المتصفح القديمة (GitHub Pages بيخليها ١٠ دقايق)
-    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
-      .catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+    // لو الشبكة اتأخرت أكتر من ٣ ثواني نفتح بالنسخة المحفوظة على طول، والشبكة تكمل تحدّثها للمرة الجاية
+    const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; });
+    const saved = () => caches.match(req).then(r => r || caches.match('./index.html'));
+    e.respondWith(new Promise(resolve => {
+      let done = false;
+      const timer = setTimeout(() => saved().then(r => { if (r && !done) { done = true; resolve(r); } }), 3000);
+      net.then(res => { if (!done) { done = true; clearTimeout(timer); resolve(res); } })
+        .catch(() => saved().then(r => { if (!done) { done = true; clearTimeout(timer); resolve(r || Response.error()); } }));
+    }));
+    e.waitUntil(net.catch(() => {}));
     return;
   }
 
