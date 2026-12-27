@@ -1,6 +1,6 @@
 // ميديكا — يحفظ ملفات التطبيق ليفتح بسرعة وبدون إنترنت.
 // غيّر رقم الإصدار عند كل تحديث للملفات علشان الأجهزة تاخد النسخة الجديدة.
-const VERSION = 'medica-v7';
+const VERSION = 'medica-v8';
 const SHELL = ['./', './index.html', './config.js', './policies.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg'];
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 

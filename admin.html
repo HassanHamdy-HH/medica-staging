@@ -343,6 +343,7 @@ const DEFAULT_SETTINGS = {
   minWholesale: 2000,
   codDiscountPct: 2,
   markupPct: 10,
+  clinicsEnabled: false, // قسم العيادات مقفول دلوقتي: التطبيق للطلبة بس (يتفتح من إعدادات لوحة الإدارة)
   clinicMarkupPct: 5,
   tier1Qty: 3, tier1Pct: 3,
   tier2Qty: 10, tier2Pct: 7,
@@ -1295,6 +1296,10 @@ V.settings = () => {
         ${txt('s-wallet', 'رقم المحفظة', s.wallet, '01xxxxxxxxx', true)}
         ${txt('s-addr', 'المدينة أو العنوان المختصر', s.address)}
       </div></section>
+      <section class="panel"><div class="ph"><h2>أقسام التطبيق</h2></div><div class="pad">
+        <label class="check"><input type="checkbox" id="s-clinics" ${s.clinicsEnabled ? 'checked' : ''}> تفعيل قسم العيادات (أسعار الجملة والطلب بالآجل)</label>
+        <p class="muted small">وهو مقفول، التطبيق للطلبة بس: مفيش اختيار «طبيب أو عيادة» ولا دخول العيادات.</p>
+      </div></section>
       <section class="panel"><div class="ph"><h2>الأسعار</h2></div><div class="pad fgrid">
         ${num('s-markup', 'نسبة الزيادة على أسعار الطلبة ٪', s.markupPct ?? 0, 'اكتب ٠ لإلغائها')}
         ${num('s-cmarkup', 'نسبة الزيادة على أسعار العيادات ٪', s.clinicMarkupPct ?? 0, 'قبل خصومات الكمية والكاش، واكتب ٠ لإلغائها')}
@@ -1471,7 +1476,7 @@ document.addEventListener('submit', async e => {
     const s = {
       whatsapp: latin(t('#s-wa')), phone: latin(t('#s-phone')), instapay: t('#s-insta'), wallet: latin(t('#s-wallet')), address: t('#s-addr'),
       studentDeliveryFee: g('#s-sfee'), pickupPoints: pick,
-      minWholesale: g('#s-min'), clinicDeliveryFee: g('#s-cfee'), clinicFreeDeliveryOver: g('#s-free'), codDiscountPct: g('#s-cod'), markupPct: Math.min(500, g('#s-markup')), clinicMarkupPct: Math.min(500, g('#s-cmarkup')),
+      minWholesale: g('#s-min'), clinicDeliveryFee: g('#s-cfee'), clinicFreeDeliveryOver: g('#s-free'), codDiscountPct: g('#s-cod'), markupPct: Math.min(500, g('#s-markup')), clinicsEnabled: $('#s-clinics').checked, clinicMarkupPct: Math.min(500, g('#s-cmarkup')),
       tier1Qty: Math.max(1, g('#s-t1q')), tier1Pct: g('#s-t1p'), tier2Qty: Math.max(1, g('#s-t2q')), tier2Pct: g('#s-t2p'),
       pauseAfterDays: g('#s-pause'), defaultTermsDays: g('#s-terms')
     };

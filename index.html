@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ميديكا للمستلزمات الطبية</title>
-<meta name="description" content="تطبيق ميديكا لخامات وأدوات طب الأسنان: الطالب يشتري بالقطعة ويدفع كاش أو InstaPay، والعيادة تشتري جملة وتدفع بالأجل.">
+<meta name="description" content="تطبيق ميديكا لخامات وأدوات طب الأسنان للطلبة: اشترِ بالقطعة وادفع كاش عند الاستلام أو InstaPay.">
 <meta name="theme-color" content="#0f3d36">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -577,6 +577,7 @@ const DEFAULT_SETTINGS = {
   minWholesale: 2000,
   codDiscountPct: 2,
   markupPct: 10,
+  clinicsEnabled: false, // قسم العيادات مقفول دلوقتي: التطبيق للطلبة بس (يتفتح من إعدادات لوحة الإدارة)
   clinicMarkupPct: 5,
   tier1Qty: 3, tier1Pct: 3,
   tier2Qty: 10, tier2Pct: 7,
@@ -1187,7 +1188,9 @@ const VIEWS = ['shop', 'cart', 'orders', 'account', 'login', 'register'];
 const UNIS = ['جامعة الجلالة الأهلية', 'جامعة السويس', 'جامعة قناة السويس', 'جامعة القاهرة', 'جامعة عين شمس', 'جامعة الإسكندرية', 'جامعة المنصورة', 'جامعة مصر الدولية', 'جامعة أخرى'];
 const YEARS = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'الامتياز'];
 
-const sec = () => S.role === 'clinic' ? 'clinic' : 'student';
+// قسم العيادات بيتفتح ويتقفل من الإعدادات. وهو مقفول، كل الناس طلبة
+const clinicsOn = () => S.settings?.clinicsEnabled === true;
+const sec = () => clinicsOn() && S.role === 'clinic' ? 'clinic' : 'student';
 const canShop = () => sec() === 'student' || S.clinic?.status === 'approved';
 const saveCarts = () => LS.set('medica-carts', S.carts);
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
@@ -1205,7 +1208,7 @@ async function boot() {
   catch (e) { console.error(e); return fatal('تعذر الاتصال بـ Firebase. راجع القيم في ملف config.js واتصال الإنترنت، ثم أعد فتح التطبيق.'); }
   if (!isLive) {
     const d = $('#demo'); d.hidden = false;
-    d.innerHTML = `نسخة تجريبية: البيانات أمثلة ومحفوظة على هذا الجهاز فقط. حساب عيادة للتجربة: <b class="ltr">${DEMO_ACCOUNTS.clinic.email}</b> / <b class="ltr">${DEMO_ACCOUNTS.clinic.password}</b>`;
+    d.innerHTML = 'نسخة تجريبية: البيانات أمثلة ومحفوظة على هذا الجهاز فقط.';
   }
   S.user = S.api.user();
   try { [S.settings, S.products] = await Promise.all([S.api.getSettings(), S.api.listProducts()]); }
@@ -1251,13 +1254,14 @@ async function loadAccount() {
       const w = await S.api.listWholesale(), pct = S.settings?.clinicMarkupPct;
       S.wholesale = w ? Object.fromEntries(Object.entries(w).map(([k, v]) => [k, markWholesale(v, pct)])) : w;
     }
-    if (S.clinic && !S.role) { S.role = 'clinic'; LS.set('medica-role', 'clinic'); }
+    if (S.clinic && !S.role && clinicsOn()) { S.role = 'clinic'; LS.set('medica-role', 'clinic'); }
   } catch (e) { console.error(e); }
 }
 
 function route() {
   const h = location.hash.slice(1);
   S.view = VIEWS.includes(h) ? h : 'shop';
+  if (!clinicsOn() && ['login', 'register'].includes(S.view)) S.view = 'account';
   if (S.sheet) hideSheet();
   S.q = ''; S.cat = 'الكل';
   render();
@@ -1266,13 +1270,14 @@ function route() {
 
 // ============================================================ الهيكل
 function render() {
+  if (!S.role && !clinicsOn()) S.role = 'student'; // من غير شاشة الاختيار
   if (!S.role) return renderWelcome();
   const cur = ['login', 'register'].includes(S.view) ? 'account' : S.view;
   const tabs = [['shop', 'التسوق', I.shop], ['cart', sec() === 'clinic' ? 'الطلب' : 'السلة', I.cart], ['orders', 'طلباتي', I.orders], ['account', 'حسابي', I.user]];
   const nav = tabs.map(([k, t, ic]) => `<a href="#${k}" ${cur === k ? 'aria-current="page"' : ''}>${ic}<span>${t}</span>${k === 'cart' ? '<span data-badge></span>' : ''}</a>`).join('');
   const pill = sec() === 'student' ? `${I.school}<span>طالب</span>` : `${I.tooth}<span>${S.clinic ? esc(S.clinic.clinicName.split('،')[0].slice(0, 22)) : 'عيادة'}</span>`;
   $('#root').innerHTML = `
-    <header class="appbar"><div class="appbar-in">${lockup('للمستلزمات الطبية', '#shop')}<nav class="dnav" aria-label="أقسام التطبيق">${nav}</nav><a class="rolepill" href="#account" aria-label="الحساب الحالي">${pill}</a></div></header>
+    <header class="appbar"><div class="appbar-in">${lockup('للمستلزمات الطبية', '#shop')}<nav class="dnav" aria-label="أقسام التطبيق">${nav}</nav>${clinicsOn() ? `<a class="rolepill" href="#account" aria-label="الحساب الحالي">${pill}</a>` : ''}</div></header>
     <main class="view" id="view">${(V[S.view] || V.shop)()}</main>
     <div id="cartbar-slot"></div>
     <nav class="tabbar" aria-label="أقسام التطبيق">${nav}</nav>`;
@@ -1883,13 +1888,13 @@ V.account = () => {
   } else if (S.user) {
     body = `<div class="box"><p>أنت مسجل الدخول بـ <span class="ltr">${esc(S.user.email)}</span>.</p>${S.admin ? '<a class="btn" href="admin.html">لوحة الإدارة</a>' : ''}<button class="btn sec" data-act="logout">تسجيل الخروج</button></div>`;
   } else {
-    body = `<div class="box"><h2 style="font-size:19px">حساب العيادة</h2><p class="muted">سجّل الدخول لعرض أسعار الجملة والطلب بالأجل.</p><a class="btn" href="#login">تسجيل الدخول</a><a class="btn sec" href="#register">تسجيل عيادة جديدة</a></div>`;
+    body = !clinicsOn() ? '' : `<div class="box"><h2 style="font-size:19px">حساب العيادة</h2><p class="muted">سجّل الدخول لعرض أسعار الجملة والطلب بالأجل.</p><a class="btn" href="#login">تسجيل الدخول</a><a class="btn sec" href="#register">تسجيل عيادة جديدة</a></div>`;
   }
   return `<div class="vhead"><h1>حسابي</h1></div>
-    <div class="seg" role="group" aria-label="نوع الحساب">
+    ${clinicsOn() ? `<div class="seg" role="group" aria-label="نوع الحساب">
       <button data-act="set-role" data-role="student" aria-pressed="${sec() === 'student'}">${I.school}<span>طالب</span></button>
       <button data-act="set-role" data-role="clinic" aria-pressed="${sec() === 'clinic'}">${I.tooth}<span>طبيب أو عيادة</span></button>
-    </div>
+    </div>` : ''}
     ${body}
     ${installCard(false)}
     <div class="list">
@@ -1996,7 +2001,7 @@ document.addEventListener('click', async e => {
   if (a === 'edit-info') { $('#s-info').hidden = false; b.closest('.note').remove(); return; }
   if (a === 'goto') return goto(b.dataset.hash);
   if (a === 'choose-role' || a === 'set-role') {
-    S.role = b.dataset.role; LS.set('medica-role', S.role);
+    S.role = b.dataset.role === 'clinic' && !clinicsOn() ? 'student' : b.dataset.role; LS.set('medica-role', S.role);
     if (a === 'choose-role') { location.hash = '#shop'; return render(); }
     return render();
   }
